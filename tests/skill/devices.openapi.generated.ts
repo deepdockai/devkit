@@ -202,7 +202,7 @@ export interface components {
         } | null
         /** @description With outcome_unknown: true when the write may or may not have landed. Resolve it by the Idempotency-Key you sent: the replay returns the stored outcome */
         uncertain?: boolean
-        /** @description With system_not_on_device: the systems this device reported or was assigned */
+        /** @description With system_not_on_device: only systems you have enabled that the device reported or that have actions assigned to you */
         systems?: string[]
         /** @description With an invalid_input that refuses an action call's input and can name it: the inputs that failed, sorted by name, at most 32. With a refusal the action declares, or not_found or too_many_rows, that a write raises for one element of a list input: that element, as list[index].field when the refusing step names an element field, else list[index], with a zero-based index. Absent when the refusal cannot name an input or an element. A message never holds the value */
         fields?: {
@@ -1413,7 +1413,7 @@ export interface operations {
        *
        *     - device_not_found: no device of this key has that id
        *     - action_not_found: the device has no such action, or none of the system's actions is assigned to the key
-       *     - system_not_on_device: the device does not run this system; systems lists the ones it does
+       *     - system_not_on_device: the system is unavailable on this device. `systems` lists only systems you have enabled that the device reported or that have actions assigned to you
        */
       404: {
         headers: {
