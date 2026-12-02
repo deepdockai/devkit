@@ -64,11 +64,13 @@ describe('devices list', () => {
     expect(outcome.stderr).toContain('Reception PC: update available (client 1.8.2).')
   })
 
-  it('passes the API data through unchanged under --json', async () => {
+  it('passes the rest of each API device record through unchanged under --json', async () => {
     seedDevices()
     const outcome = await run(['devices', 'list', '--json'])
     const doc = JSON.parse(outcome.stdout)
-    expect(doc.data).toEqual(api.state.devices)
+    expect(doc.data.map(({ pairedAt, ...rest }: Record<string, unknown>) => rest)).toEqual(
+      api.state.devices.map(({ claimedAt, ...rest }) => rest),
+    )
     expect(doc.data[0].internalNote).toBe('2026-10-01T10:00:00Z')
   })
 
@@ -76,6 +78,62 @@ describe('devices list', () => {
     const outcome = await run(['devices', 'list'], { tty: true })
     expect(outcome.stdout).toContain('No devices are paired.')
   })
+})
+
+describe.each(['claimedAt', 'pairedAt'] as const)('device responses using %s', (timestamp) => {
+  it.each([PAIRED_AT, null])('lists %s under PAIRED AT in the table', async (value) => {
+    api.state.deviceTimestamp = timestamp
+    api.state.devices.push(fakeDevice({ claimedAt: value }))
+
+    const outcome = await run(['devices', 'list'], { tty: true })
+    expect(outcome.code).toBe(0)
+    const [header, row] = outcome.stdout.trimEnd().split('\n')
+    expect(header).toMatch(/LAST SEEN\s+PAIRED AT$/)
+    expect(row?.split(/\s{3,}/).at(-1)).toBe(value ?? 'never')
+  })
+
+  it.each([PAIRED_AT, null])('lists %s as pairedAt in JSON', async (value) => {
+    api.state.deviceTimestamp = timestamp
+    api.state.devices.push(fakeDevice({ claimedAt: value }))
+
+    const outcome = await run(['devices', 'list', '--json'])
+    expect(outcome.code).toBe(0)
+    const doc = JSON.parse(outcome.stdout)
+    expect(doc.data).toHaveLength(1)
+    expect(doc.data[0]).toHaveProperty('pairedAt', value)
+    expect(doc.data[0]).not.toHaveProperty('claimedAt')
+  })
+
+  it('prints the paired device with pairedAt in JSON', async () => {
+    api.state.deviceTimestamp = timestamp
+
+    const outcome = await run(['devices', 'pair', 'K7Q-4MX', '--json'])
+    expect(outcome.code).toBe(0)
+    const doc = JSON.parse(outcome.stdout)
+    expect(doc.data).toHaveProperty('pairedAt', PAIRED_AT)
+    expect(doc.data).not.toHaveProperty('claimedAt')
+  })
+
+  it.each([PAIRED_AT, null])('prints a renamed device with pairedAt %s in JSON', async (value) => {
+    api.state.deviceTimestamp = timestamp
+    api.state.devices.push(fakeDevice({ claimedAt: value }))
+
+    const outcome = await run(['devices', 'rename', DEVICE_ID, 'Front desk', '--json'])
+    expect(outcome.code).toBe(0)
+    const doc = JSON.parse(outcome.stdout)
+    expect(doc.data).toMatchObject({ label: 'Front desk', pairedAt: value })
+    expect(doc.data).not.toHaveProperty('claimedAt')
+  })
+})
+
+it('uses an explicit pairedAt null even when the API also sends a claimedAt timestamp', async () => {
+  api.state.devices.push({ ...fakeDevice(), pairedAt: null })
+
+  const outcome = await run(['devices', 'list', '--json'])
+  expect(outcome.code).toBe(0)
+  const doc = JSON.parse(outcome.stdout)
+  expect(doc.data[0]).toHaveProperty('pairedAt', null)
+  expect(doc.data[0]).not.toHaveProperty('claimedAt')
 })
 
 describe('paged lists', () => {
@@ -99,7 +157,9 @@ describe('paged lists', () => {
     manyDevices(5)
     api.state.pageSize = 3
     const outcome = await run(['devices', 'list', '--json'])
-    expect(JSON.parse(outcome.stdout).data).toEqual(api.state.devices)
+    expect(JSON.parse(outcome.stdout).data.map(({ id }: { id: string }) => id)).toEqual(
+      api.state.devices.map(({ id }) => id),
+    )
     expect(listRequests()).toEqual([
       '/partner/devices?limit=500',
       '/partner/devices?limit=500&cursor=3',

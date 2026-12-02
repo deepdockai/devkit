@@ -1,9 +1,12 @@
 # Changelog
 
-## 2.0.0
+## 1.12.2
 
-- **Breaking API change.** Once the Deepdock API serves `pairedAt`, scripts reading `claimedAt` from JSON output for `deepdock devices list`, `deepdock devices pair` or `deepdock devices rename` must read `pairedAt`. This applies to every CLI version because JSON device records come directly from the API.
-- DevKit 2.0.0 updates the bundled TypeScript type, documentation and device table to follow the API. The table shows the pairing timestamp under **PAIRED AT**.
+- The errors reference: an `invalid_input` whose refusal the action itself declares may carry only a message, without `fields`, as the pinned `invalid_input` description says.
+
+## 1.12.1
+
+- The bundled TypeScript client's paused-action `reason` type and the concepts reference follow the current device systems API. The pin also includes `GET /v1/incidents` with its `PartnerIncident` schema, `GET /v1/systems/{system}/openapi.json`, and the updated `invalid_input` description.
 
 ## 1.12.0
 

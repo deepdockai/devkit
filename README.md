@@ -98,7 +98,7 @@ deepdock skill
 | `orgs list`, `orgs select [slug]`                                 | your organisations; set the default one                                                                                                                                                                                                                                                |
 | `systems list`                                                    | the systems and actions assigned to your organisation                                                                                                                                                                                                                                  |
 | `systems openapi <system>`                                        | a system's OpenAPI document on stdout, bare when redirected; save it to a file                                                                                                                                                                                                         |
-| `devices list`                                                    | paired devices with id, label, status, systems, last seen and pairing time                                                                                                                                                                                                             |
+| `devices list`                                                    | paired devices with id, label, status, systems, last seen and a `PAIRED AT` column                                                                                                                                                                                                     |
 | `devices pair <code> [--label <text>]`                            | pair a device by the code on its screen                                                                                                                                                                                                                                                |
 | `devices rename <deviceId> <label>`, `devices release <deviceId>` | rename a device; unpair it from the organisation (admin)                                                                                                                                                                                                                               |
 | `devices systems <deviceId>`                                      | a device's live systems and action state, paused reasons included                                                                                                                                                                                                                      |
@@ -149,16 +149,18 @@ On a terminal you get tables and plain sentences. When stdout is not a terminal,
 
 ```json
 {
-  "data": { "...": "the API's data, unchanged" },
+  "data": { "...": "the command's result" },
   "meta": { "org": { "slug": "muster-it", "name": "Muster IT" }, "requestId": "..." }
 }
 ```
 
 `systems openapi` is the one exception off a terminal: it prints the OpenAPI document itself, so
 `deepdock systems openapi <system> > openapi.json` saves a document a generator can read (`--json`
-gives the envelope). For list and show commands `data` is the API's answer unchanged, so what the CLI shows is what
-your code will receive; `auth`, `orgs select`, `keys create`, `webhooks secret` and `webhooks rotate-secret` build it from named fields. A
-failure is one document on stderr, `{ "error": { "code", "message" }, "meta": { "hint" } }`,
+gives the envelope). For list and show commands, `data` generally passes through the API response.
+Device records from `devices list`, `devices pair` and `devices rename` use `pairedAt` in JSON.
+Update scripts that read `claimedAt` from the CLI to read `pairedAt`. The CLI accepts either field from the API.
+`auth`, `orgs select`, `keys create`, `webhooks secret` and `webhooks rotate-secret` build `data`
+from named fields. A failure is one document on stderr, `{ "error": { "code", "message" }, "meta": { "hint" } }`,
 with the API's error object unchanged. Switch on `code` or on the exit code, never on `message`.
 
 | Exit | Meaning                                                                                                                                                                                                                                                                                                                                 |
