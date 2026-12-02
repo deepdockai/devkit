@@ -1,6 +1,6 @@
 import { readFileSync, writeFileSync } from 'node:fs'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
-import { DEVICE_ID, type FakeApi, fakeDevice, startFakeApi } from '../fakeApi.ts'
+import { DEVICE_ID, type FakeApi, fakeDevice, PAIRED_AT, startFakeApi } from '../fakeApi.ts'
 import { summary } from '../../src/commands/actions.ts'
 import { DEFAULT_BASE_URL } from '../../src/runtime.ts'
 import { makeStyler } from '../../src/output/styles.ts'
@@ -164,7 +164,24 @@ describe('colour', () => {
   })
 })
 
-describe('update note', () => {
+describe('device list table', () => {
+  it.each([PAIRED_AT, null])('shows the generic PAIRED AT cell for claimedAt %s', async (value) => {
+    api.state.devices.push({
+      id: DEVICE_ID,
+      label: 'Demo PC',
+      claimedAt: value,
+      updateAvailable: '2.1.0',
+    })
+    const outcome = await execute(box, ['devices', 'list'], { baseUrl: api.url, tty: true })
+    expect(outcome.code).toBe(0)
+    const [header = '', row = ''] = outcome.stdout.split('\n')
+    expect(header.split(/\s{3,}/)).toEqual(['ID', 'LABEL', 'PAIRED AT', 'UPDATE AVAILABLE'])
+    const pairedAtColumn = header.indexOf('PAIRED AT')
+    const updateColumn = header.indexOf('UPDATE AVAILABLE')
+    expect(row.slice(pairedAtColumn, updateColumn).trim()).toBe(value ?? '')
+    expect(row.slice(updateColumn)).toBe('2.1.0')
+  })
+
   it('is yellow on a terminal and plain without colour', async () => {
     api.state.devices.push(
       fakeDevice({
