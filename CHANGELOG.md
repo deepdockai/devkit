@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.0.1
+
+- The bundled clients, API references and pinned OpenAPI document use `pairedAt` for the
+  device timestamp, matching the API. CLI behaviour stays the same.
+
 ## 2.0.0
 
 - **Breaking:** CLI device records in `--json` output now use `pairedAt` in place of
