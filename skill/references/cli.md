@@ -19,7 +19,7 @@ the API key the CLI wrote to the app's env file.
 | `orgs select [slug]` | sets the default organisation; without a slug, a pick-list on a terminal | member |
 | `systems list` | the systems and actions assigned to the organisation | member |
 | `systems openapi <system>` | the system's OpenAPI document on stdout; redirect it to a file | member |
-| `devices list` | paired devices with id, label, status, last seen, and each system with its access | member |
+| `devices list` | paired devices with id, label, status, systems and last seen | member |
 | `devices pair <code> [--label <text>]` | pair a device by the code on its screen, or the code `--admin pairing-code` prints on it (see [auth-and-keys.md](auth-and-keys.md#pairing-from-a-shell)) | member |
 | `devices rename <deviceId> <label>` | rename a device | member |
 | `devices release <deviceId>` | release a device (asks on a terminal; `--yes` otherwise) | admin |
@@ -71,10 +71,14 @@ JSON is the default when stdout is not a terminal; pass `--json` to be sure. One
 stdout:
 
 ```json
-{ "data": <the API's data, unchanged>, "meta": { "org": { "slug": "…", "name": "…" }, "requestId": "…" } }
+{ "data": <the command's result>, "meta": { "org": { "slug": "…", "name": "…" }, "requestId": "…" } }
 ```
 
-`data` is what the API answered, so what you see is what your code will receive. `meta` holds the
+`data` generally passes through the API response. Device records from `devices list`,
+`devices pair` and `devices rename` use `pairedAt` in JSON. Update scripts that read `claimedAt`
+from the CLI to read `pairedAt`. The CLI accepts either field from the API.
+Until the API serves `pairedAt`, device JSON from direct API calls still uses `claimedAt`,
+as shown in the API reference and bundled clients. `meta` holds the
 organisation the command acted in, the request id, and, where it applies, `written` (`{ file,
 name }` from `keys create`) and `pending` (from `--no-wait`). `keys create` builds its `data` from
 id, name, prefix, createdAt and expiresAt; the key value is in neither stream. `webhooks secret` and

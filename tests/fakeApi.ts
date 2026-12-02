@@ -1,5 +1,6 @@
 import { createServer, type IncomingHttpHeaders, type Server } from 'node:http'
 import type { AddressInfo } from 'node:net'
+import type { components } from './skill/devices.openapi.generated.ts'
 
 export type RecordedRequest = {
   method: string
@@ -17,6 +18,7 @@ export type FakeState = {
   keyValue: string
   user: { firstName: string; email: string }
   devices: Record<string, unknown>[]
+  deviceTimestamp: 'claimedAt' | 'pairedAt'
   incidents: Record<string, unknown>[]
   /** Rows per page on the paged lists; the cursor is the next offset. */
   pageSize: number
@@ -105,6 +107,37 @@ export const OTHER_DEVICE_ID = '9d1e2f3a-4b5c-4d6e-8f70-8192a3b4c5d6'
 export const WEBHOOK_ID = '5b0c8a2e-91d4-4f3a-a6c7-3e8d1f2b4a90'
 export const KEY_ID = 'k_6a2b9c1d-3e4f-4a5b-8c6d-7e8f9a0b1c2d'
 
+type Device = components['schemas']['PartnerDevice']
+
+export const PAIRED_AT = '2026-10-01T09:00:00.000Z'
+
+export const EXAMPLE_DEVICE_SYSTEM: Device['systems'][number] = {
+  system: 'example-erp',
+  version: '25.3',
+  status: 'running',
+  versionIssue: null,
+  access: 'ok',
+  accessLastCheckedAt: null,
+  lockedActions: null,
+  actions: [],
+  reportedAt: PAIRED_AT,
+}
+
+export const fakeDevice = (overrides: Partial<Device> = {}): Device => ({
+  id: DEVICE_ID,
+  label: null,
+  hostname: 'demo-pc',
+  os: 'windows',
+  clientVersion: null,
+  status: 'connected',
+  lastSeenAt: null,
+  lastKnownAt: null,
+  claimedAt: PAIRED_AT,
+  outdated: false,
+  systems: [],
+  ...overrides,
+})
+
 export const defaultState = (): FakeState => ({
   orgs: [
     { slug: 'muster-it', name: 'Muster IT', role: 'org:admin' },
@@ -115,6 +148,7 @@ export const defaultState = (): FakeState => ({
   keyValue: ['ddk', 'test', 'CANARYkey0123456789abcdefghij0123456789abcd'].join('_'),
   user: { firstName: 'Anna', email: 'anna.mueller@muster-it.example' },
   devices: [],
+  deviceTimestamp: 'claimedAt',
   incidents: [],
   pageSize: 500,
   loginPolls: ['approved'],
@@ -160,6 +194,11 @@ const compareVersions = (a: string, b: string): number => {
 
 export const startFakeApi = async (overrides: Partial<FakeState> = {}): Promise<FakeApi> => {
   const state: FakeState = { ...defaultState(), ...overrides }
+  const deviceResponse = (device: Record<string, unknown>): Record<string, unknown> => {
+    if (state.deviceTimestamp === 'claimedAt') return device
+    const { claimedAt, ...record } = device
+    return { ...record, pairedAt: claimedAt }
+  }
   const requests: RecordedRequest[] = []
   const collected = new Set<string>()
   const calls = { login: 0, key: 0, keyRequests: 0 }
@@ -291,7 +330,8 @@ export const startFakeApi = async (overrides: Partial<FakeState> = {}): Promise<
           nextCursor: end < rows.length ? String(end) : null,
         })
       }
-      if (method === 'GET' && route === '/partner/devices') return paged(state.devices)
+      if (method === 'GET' && route === '/partner/devices')
+        return paged(state.devices.map(deviceResponse))
       if (method === 'POST' && path === '/partner/devices') {
         if (record.code !== 'K7Q-4MX')
           return send(
@@ -301,20 +341,22 @@ export const startFakeApi = async (overrides: Partial<FakeState> = {}): Promise<
               'The pairing code is unknown, expired, already used, or its device is offline.',
             ),
           )
-        const device = {
-          id: DEVICE_ID,
-          label: record.label ?? null,
-          status: 'connected',
-          systems: [{ system: 'example-erp', version: '25.3' }],
-        }
+        const device = fakeDevice({
+          label: typeof record.label === 'string' ? record.label : null,
+          systems: [EXAMPLE_DEVICE_SYSTEM],
+        })
         state.devices.push(device)
-        return send(201, { data: device })
+        return send(201, { data: deviceResponse(device) })
       }
       const deviceMatch =
         /^\/partner\/devices\/([^/]+)(?:\/(systems)(?:\/([^/]+)\/actions)?)?$/.exec(path)
       if (deviceMatch) {
         const [, id, systems, system] = deviceMatch
-        if (method === 'PATCH') return send(200, { data: { id, label: record.label } })
+        if (method === 'PATCH') {
+          const device = state.devices.find((device) => device.id === id)
+          if (!device) return send(404, fail('device_not_found', 'no such device'))
+          return send(200, { data: deviceResponse({ ...device, label: record.label }) })
+        }
         if (method === 'DELETE') {
           if (!isAdmin) return send(403, fail('forbidden', 'Only an admin can do this.'))
           return send(200, { data: { id, released: true } })

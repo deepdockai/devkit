@@ -20,6 +20,12 @@ import { readAllPages } from './pages.ts'
 const meta = (requestId: string | undefined): { requestId?: string } =>
   requestId ? { requestId } : {}
 
+const normalizeDevice = (device: unknown): unknown => {
+  if (!isRecord(device)) return device
+  const { claimedAt, pairedAt = claimedAt, ...record } = device
+  return { ...record, pairedAt }
+}
+
 const updateNotes = (ctx: Ctx, devices: unknown[]): void => {
   for (const device of devices.filter(isRecord)) {
     const update = field(device, 'updateAvailable')
@@ -36,7 +42,8 @@ const updateNotes = (ctx: Ctx, devices: unknown[]): void => {
 }
 
 const list = async (ctx: Ctx): Promise<Result> => {
-  const { items: devices, requestId } = await readAllPages(ctx, '/partner/devices')
+  const { items, requestId } = await readAllPages(ctx, '/partner/devices')
+  const devices = items.map(normalizeDevice)
   if (devices.length === 0) {
     return {
       data: devices,
@@ -72,7 +79,11 @@ const pair = async (ctx: Ctx, code: string, label: string | undefined): Promise<
   if (status) lines.push(`  Status:   ${status}`)
   lines.push(`  Systems:  ${systemsLabel(device)}`)
   lines.push(`Next: \`deepdock devices systems ${id}\` shows its actions.`)
-  return { data: response.data, meta: meta(response.requestId), text: lines.join('\n') }
+  return {
+    data: normalizeDevice(response.data),
+    meta: meta(response.requestId),
+    text: lines.join('\n'),
+  }
 }
 
 const rename = async (ctx: Ctx, id: string, label: string): Promise<Result> => {
@@ -86,7 +97,7 @@ const rename = async (ctx: Ctx, id: string, label: string): Promise<Result> => {
     body: { label },
   })
   return {
-    data: response.data,
+    data: normalizeDevice(response.data),
     meta: meta(response.requestId),
     text: `${paint(ctx.out, 'success', 'Renamed')} device ${deviceId} to ${stripControl(label)}.`,
   }

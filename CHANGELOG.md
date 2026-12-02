@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.0.0
+
+- **Breaking:** CLI device records in `--json` output now use `pairedAt` in place of
+  `claimedAt`. Update scripts that read device records from the CLI to use the new field.
+- When a table lists device fields by name, the pairing timestamp column is `PAIRED AT`.
+- This release works before and after the API renames the field. Once the API serves
+  `pairedAt`, it will require CLI 2.0.0 or newer and return `cli_outdated` to older versions.
+
 ## 1.12.2
 
 - The errors reference: an `invalid_input` whose refusal the action itself declares may carry only a message, without `fields`, as the pinned `invalid_input` description says.

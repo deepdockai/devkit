@@ -25,7 +25,7 @@ export const DEVICE_COLUMNS: Columns = [
   'clientVersion',
   'status',
   'lastSeenAt',
-  'claimedAt',
+  'pairedAt',
   'updateAvailable',
   'systems',
 ]
