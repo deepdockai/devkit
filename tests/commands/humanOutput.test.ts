@@ -164,9 +164,9 @@ describe('colour', () => {
   })
 })
 
-describe('device list table', () => {
-  it.each([PAIRED_AT, null])('shows the generic PAIRED AT cell for claimedAt %s', async (value) => {
-    api.state.deviceTimestamp = 'claimedAt'
+describe.each(['pairedAt', 'claimedAt'] as const)('device list table for %s', (timestamp) => {
+  it.each([PAIRED_AT, null])('shows the generic PAIRED AT cell for %s', async (value) => {
+    api.state.deviceTimestamp = timestamp
     api.state.devices.push({
       id: DEVICE_ID,
       label: 'Demo PC',

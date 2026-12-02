@@ -2,8 +2,10 @@
 
 ## 2.0.1
 
-- The bundled clients, API references and pinned OpenAPI document use `pairedAt` for the
-  device timestamp, matching the API. CLI behaviour stays the same.
+- **Breaking for code that uses the bundled clients:** The device field `claimedAt` is now
+  `pairedAt`. Update code that reads the field after copying the skill again.
+- The API references and pinned OpenAPI document use `pairedAt` for the device timestamp.
+  CLI behaviour stays the same.
 
 ## 2.0.0
 
@@ -85,7 +87,7 @@
 - The command group `org` is now `orgs` (`deepdock orgs list`, `deepdock orgs select`); the old name is gone, with no alias.
 - A device is named `<deviceId>` in every usage string, help text, the README and the bundled skill (`devices rename|release|systems <deviceId>`, `actions list <deviceId> <system>`).
 - The README and the bundled skill advise reusing one HTTP connection for calls (keep-alive), because a fresh connection can hit a cold start.
-- The docs, the bundled skill and the device API pin say "pair" for taking a device into your organisation (was "claim"); the `rate_limited` and `pairing_code_invalid` texts follow, and `requestId` is described as present on every error body. Field names and error codes are unchanged.
+- The docs, the bundled skill and the device API pin say "pair" for taking a device into your organisation (was "claim"); the `rate_limited` and `pairing_code_invalid` texts follow, and `requestId` is described as present on every error body. Field names and error codes are unchanged (`claimedAt` stays).
 
 ## 1.2.0
 
@@ -218,7 +220,7 @@
 
 ## 1.0.5
 
-- The agent skill's clients: `systems()` is typed as the list of systems the API answers, and a paired `Device` lists its systems as objects, with `outdated` and a pairing timestamp that can be `null`.
+- The agent skill's clients: `systems()` is typed as the list of systems the API answers, and a paired `Device` lists its systems as objects, with `outdated` and a `claimedAt` that can be `null`.
 - The TypeScript client runs with plain `node file.ts` (Node 22.18+, or 22.13+ with `--experimental-strip-types`).
 - Both clients take their base URL from `DEEPDOCK_BASE_URL` when it is set, like the CLI.
 - The agent skill holds nothing specific to one system: the recipe for one system is gone, and the skill points to the system's behaviour notes in its OpenAPI document instead.

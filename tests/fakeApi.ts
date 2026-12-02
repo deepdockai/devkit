@@ -17,7 +17,7 @@ export type FakeState = {
   signInId: string
   keyValue: string
   user: { firstName: string; email: string }
-  devices: Record<string, unknown>[]
+  devices: DeviceFixture[]
   deviceTimestamp: 'claimedAt' | 'pairedAt'
   incidents: Record<string, unknown>[]
   /** Rows per page on the paged lists; the cursor is the next offset. */
@@ -108,6 +108,8 @@ export const WEBHOOK_ID = '5b0c8a2e-91d4-4f3a-a6c7-3e8d1f2b4a90'
 export const KEY_ID = 'k_6a2b9c1d-3e4f-4a5b-8c6d-7e8f9a0b1c2d'
 
 type Device = components['schemas']['PartnerDevice']
+type DeviceFixture = Pick<Partial<Device>, 'pairedAt'> & Record<string, unknown>
+type LegacyDeviceFixture = Record<string, unknown> & { claimedAt: DeviceFixture['pairedAt'] }
 
 export const PAIRED_AT = '2026-10-01T09:00:00.000Z'
 
@@ -194,10 +196,10 @@ const compareVersions = (a: string, b: string): number => {
 
 export const startFakeApi = async (overrides: Partial<FakeState> = {}): Promise<FakeApi> => {
   const state: FakeState = { ...defaultState(), ...overrides }
-  const deviceResponse = (device: Record<string, unknown>): Record<string, unknown> => {
+  const deviceResponse = (device: DeviceFixture): DeviceFixture | LegacyDeviceFixture => {
     if (state.deviceTimestamp === 'pairedAt') return device
     const { pairedAt, ...record } = device
-    return { ...record, claimedAt: pairedAt }
+    return { ...record, claimedAt: pairedAt } satisfies LegacyDeviceFixture
   }
   const requests: RecordedRequest[] = []
   const collected = new Set<string>()
