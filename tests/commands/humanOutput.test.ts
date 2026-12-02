@@ -166,10 +166,11 @@ describe('colour', () => {
 
 describe('device list table', () => {
   it.each([PAIRED_AT, null])('shows the generic PAIRED AT cell for claimedAt %s', async (value) => {
+    api.state.deviceTimestamp = 'claimedAt'
     api.state.devices.push({
       id: DEVICE_ID,
       label: 'Demo PC',
-      claimedAt: value,
+      pairedAt: value,
       updateAvailable: '2.1.0',
     })
     const outcome = await execute(box, ['devices', 'list'], { baseUrl: api.url, tty: true })

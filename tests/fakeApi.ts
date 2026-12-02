@@ -132,7 +132,7 @@ export const fakeDevice = (overrides: Partial<Device> = {}): Device => ({
   status: 'connected',
   lastSeenAt: null,
   lastKnownAt: null,
-  claimedAt: PAIRED_AT,
+  pairedAt: PAIRED_AT,
   outdated: false,
   systems: [],
   ...overrides,
@@ -148,7 +148,7 @@ export const defaultState = (): FakeState => ({
   keyValue: ['ddk', 'test', 'CANARYkey0123456789abcdefghij0123456789abcd'].join('_'),
   user: { firstName: 'Anna', email: 'anna.mueller@muster-it.example' },
   devices: [],
-  deviceTimestamp: 'claimedAt',
+  deviceTimestamp: 'pairedAt',
   incidents: [],
   pageSize: 500,
   loginPolls: ['approved'],
@@ -195,9 +195,9 @@ const compareVersions = (a: string, b: string): number => {
 export const startFakeApi = async (overrides: Partial<FakeState> = {}): Promise<FakeApi> => {
   const state: FakeState = { ...defaultState(), ...overrides }
   const deviceResponse = (device: Record<string, unknown>): Record<string, unknown> => {
-    if (state.deviceTimestamp === 'claimedAt') return device
-    const { claimedAt, ...record } = device
-    return { ...record, pairedAt: claimedAt }
+    if (state.deviceTimestamp === 'pairedAt') return device
+    const { pairedAt, ...record } = device
+    return { ...record, claimedAt: pairedAt }
   }
   const requests: RecordedRequest[] = []
   const collected = new Set<string>()

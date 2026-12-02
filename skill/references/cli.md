@@ -74,11 +74,9 @@ stdout:
 { "data": <the command's result>, "meta": { "org": { "slug": "…", "name": "…" }, "requestId": "…" } }
 ```
 
-`data` generally passes through the API response. Device records from `devices list`,
-`devices pair` and `devices rename` use `pairedAt` in JSON. Update scripts that read `claimedAt`
-from the CLI to read `pairedAt`. The CLI accepts either field from the API.
-Until the API serves `pairedAt`, device JSON from direct API calls still uses `claimedAt`,
-as shown in the API reference and bundled clients. `meta` holds the
+`data` generally passes through the API response. The API and the CLI's `devices list`,
+`devices pair` and `devices rename` commands use `pairedAt` in device JSON. The CLI still
+accepts the old field name from an older API. `meta` holds the
 organisation the command acted in, the request id, and, where it applies, `written` (`{ file,
 name }` from `keys create`) and `pending` (from `--no-wait`). `keys create` builds its `data` from
 id, name, prefix, createdAt and expiresAt; the key value is in neither stream. `webhooks secret` and
