@@ -181,7 +181,9 @@ describe('device list table', () => {
     expect(row.slice(pairedAtColumn, updateColumn).trim()).toBe(value ?? '')
     expect(row.slice(updateColumn)).toBe('2.1.0')
   })
+})
 
+describe('update note', () => {
   it('is yellow on a terminal and plain without colour', async () => {
     api.state.devices.push(
       fakeDevice({
