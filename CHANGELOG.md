@@ -4,7 +4,7 @@
 
 - **Breaking:** CLI device records in `--json` output now use `pairedAt` in place of
   `claimedAt`. Update scripts that read device records from the CLI to use the new field.
-- The device table shows the pairing timestamp under `PAIRED AT`.
+- When a table lists device fields by name, the pairing timestamp column is `PAIRED AT`.
 - This release works before and after the API renames the field. Once the API serves
   `pairedAt`, it will require CLI 2.0.0 or newer and return `cli_outdated` to older versions.
 
