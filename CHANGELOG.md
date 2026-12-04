@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.0.1
+
+- **Breaking for code that uses the bundled clients:** The device field `claimedAt` is now
+  `pairedAt`. Update code that reads the field after copying the skill again.
+- The API references and pinned OpenAPI document use `pairedAt` for the device timestamp.
+  CLI behaviour stays the same.
+
 ## 2.0.0
 
 - **Breaking:** CLI device records in `--json` output now use `pairedAt` in place of

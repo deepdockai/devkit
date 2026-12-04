@@ -157,10 +157,8 @@ On a terminal you get tables and plain sentences. When stdout is not a terminal,
 `systems openapi` is the one exception off a terminal: it prints the OpenAPI document itself, so
 `deepdock systems openapi <system> > openapi.json` saves a document a generator can read (`--json`
 gives the envelope). For list and show commands, `data` generally passes through the API response.
-Device records from `devices list`, `devices pair` and `devices rename` use `pairedAt` in JSON.
-Update scripts that read `claimedAt` from the CLI to read `pairedAt`. The CLI accepts either field from the API.
-Until the API serves `pairedAt`, device JSON from direct API calls still uses `claimedAt`,
-as shown in the API reference and bundled clients.
+The API and the CLI's `devices list`, `devices pair` and `devices rename` commands use
+`pairedAt` in device JSON. The CLI still accepts the old field name from an older API.
 `auth`, `orgs select`, `keys create`, `webhooks secret` and `webhooks rotate-secret` build `data`
 from named fields. A failure is one document on stderr, `{ "error": { "code", "message" }, "meta": { "hint" } }`,
 with the API's error object unchanged. Switch on `code` or on the exit code, never on `message`.

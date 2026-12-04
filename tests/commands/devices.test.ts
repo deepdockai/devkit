@@ -49,6 +49,32 @@ const seedDevices = (): void => {
   )
 }
 
+describe('fake API device answers', () => {
+  it('serves the current timestamp by default and the legacy timestamp when requested', async () => {
+    const device = fakeDevice()
+    api.state.devices.push(device)
+    const list = async (): Promise<unknown> => {
+      const response = await fetch(`${api.url}/partner/devices`, {
+        headers: {
+          authorization: `Bearer ${api.state.signInSecret}`,
+          'x-deepdock-cli': '2.0.0',
+          'x-deepdock-org': 'muster-it',
+        },
+      })
+      expect(response.status).toBe(200)
+      return response.json()
+    }
+
+    expect(await list()).toEqual({ data: [device], nextCursor: null })
+    const { pairedAt, ...record } = device
+    api.state.deviceTimestamp = 'claimedAt'
+    expect(await list()).toEqual({
+      data: [{ ...record, claimedAt: pairedAt }],
+      nextCursor: null,
+    })
+  })
+})
+
 describe('devices list', () => {
   it('prints a table with full ids and relative times, showing only the view columns', async () => {
     seedDevices()
@@ -64,15 +90,19 @@ describe('devices list', () => {
     expect(outcome.stderr).toContain('Reception PC: update available (client 1.8.2).')
   })
 
-  it('passes the rest of each API device record through unchanged under --json', async () => {
-    seedDevices()
-    const outcome = await run(['devices', 'list', '--json'])
-    const doc = JSON.parse(outcome.stdout)
-    expect(doc.data.map(({ pairedAt, ...rest }: Record<string, unknown>) => rest)).toEqual(
-      api.state.devices.map(({ claimedAt, ...rest }) => rest),
-    )
-    expect(doc.data[0].internalNote).toBe('2026-10-01T10:00:00Z')
-  })
+  it.each(['pairedAt', 'claimedAt'] as const)(
+    'passes the rest of each API device record using %s through unchanged under --json',
+    async (timestamp) => {
+      api.state.deviceTimestamp = timestamp
+      seedDevices()
+      const outcome = await run(['devices', 'list', '--json'])
+      const doc = JSON.parse(outcome.stdout)
+      expect(doc.data.map(({ pairedAt, ...rest }: Record<string, unknown>) => rest)).toEqual(
+        api.state.devices.map(({ pairedAt, ...rest }) => rest),
+      )
+      expect(doc.data[0].internalNote).toBe('2026-10-01T10:00:00Z')
+    },
+  )
 
   it('says so when nothing is paired', async () => {
     const outcome = await run(['devices', 'list'], { tty: true })
@@ -80,10 +110,10 @@ describe('devices list', () => {
   })
 })
 
-describe.each(['claimedAt', 'pairedAt'] as const)('device responses using %s', (timestamp) => {
+describe.each(['pairedAt', 'claimedAt'] as const)('device responses using %s', (timestamp) => {
   it.each([PAIRED_AT, null])('lists %s as pairedAt in JSON', async (value) => {
     api.state.deviceTimestamp = timestamp
-    api.state.devices.push(fakeDevice({ claimedAt: value }))
+    api.state.devices.push(fakeDevice({ pairedAt: value }))
 
     const outcome = await run(['devices', 'list', '--json'])
     expect(outcome.code).toBe(0)
@@ -99,10 +129,7 @@ describe.each(['claimedAt', 'pairedAt'] as const)('device responses using %s', (
     const outcome = await run(['devices', 'pair', 'K7Q-4MX', '--json'])
     expect(outcome.code).toBe(0)
     expect(api.state.devices).toHaveLength(1)
-    const [expected] = api.state.devices.map(({ claimedAt, ...record }) => ({
-      ...record,
-      pairedAt: claimedAt,
-    }))
+    const [expected] = api.state.devices
     expect(JSON.parse(outcome.stdout).data).toEqual(expected)
   })
 
@@ -110,17 +137,12 @@ describe.each(['claimedAt', 'pairedAt'] as const)('device responses using %s', (
     'prints the full renamed device with pairedAt %s in JSON',
     async (value) => {
       api.state.deviceTimestamp = timestamp
-      const device = fakeDevice({ claimedAt: value, systems: [EXAMPLE_DEVICE_SYSTEM] })
+      const device = fakeDevice({ pairedAt: value, systems: [EXAMPLE_DEVICE_SYSTEM] })
       api.state.devices.push(device)
 
       const outcome = await run(['devices', 'rename', DEVICE_ID, 'Front desk', '--json'])
       expect(outcome.code).toBe(0)
-      const { claimedAt, ...record } = device
-      expect(JSON.parse(outcome.stdout).data).toEqual({
-        ...record,
-        label: 'Front desk',
-        pairedAt: claimedAt,
-      })
+      expect(JSON.parse(outcome.stdout).data).toEqual({ ...device, label: 'Front desk' })
     },
   )
 })
@@ -128,7 +150,7 @@ describe.each(['claimedAt', 'pairedAt'] as const)('device responses using %s', (
 it('gives pairedAt precedence over claimedAt even when pairedAt is null', async () => {
   api.state.forced['GET /partner/devices'] = {
     status: 200,
-    body: { data: [{ ...fakeDevice(), pairedAt: null }], nextCursor: null },
+    body: { data: [{ ...fakeDevice({ pairedAt: null }), claimedAt: PAIRED_AT }], nextCursor: null },
   }
 
   const outcome = await run(['devices', 'list', '--json'])
@@ -139,7 +161,7 @@ it('gives pairedAt precedence over claimedAt even when pairedAt is null', async 
 })
 
 it('omits both timestamp names when a device record has neither', async () => {
-  const { claimedAt, ...record } = fakeDevice()
+  const { pairedAt, ...record } = fakeDevice()
   api.state.forced['GET /partner/devices'] = {
     status: 200,
     body: { data: [record], nextCursor: null },
@@ -167,19 +189,21 @@ describe('paged lists', () => {
       .filter((entry) => entry.path.startsWith('/partner/devices?'))
       .map((entry) => entry.path)
 
-  it('follows nextCursor across two pages and joins the rows', async () => {
-    manyDevices(5)
-    api.state.pageSize = 3
-    const outcome = await run(['devices', 'list', '--json'])
-    expect(outcome.code).toBe(0)
-    expect(JSON.parse(outcome.stdout).data).toEqual(
-      api.state.devices.map(({ claimedAt, ...record }) => ({ ...record, pairedAt: claimedAt })),
-    )
-    expect(listRequests()).toEqual([
-      '/partner/devices?limit=500',
-      '/partner/devices?limit=500&cursor=3',
-    ])
-  })
+  it.each(['pairedAt', 'claimedAt'] as const)(
+    'follows nextCursor across two pages and joins the rows that use %s',
+    async (timestamp) => {
+      api.state.deviceTimestamp = timestamp
+      manyDevices(5)
+      api.state.pageSize = 3
+      const outcome = await run(['devices', 'list', '--json'])
+      expect(outcome.code).toBe(0)
+      expect(JSON.parse(outcome.stdout).data).toEqual(api.state.devices)
+      expect(listRequests()).toEqual([
+        '/partner/devices?limit=500',
+        '/partner/devices?limit=500&cursor=3',
+      ])
+    },
+  )
 
   it('pages incidents the same way', async () => {
     for (let index = 0; index < 3; index++) {
