@@ -24,7 +24,7 @@ Details: [auth-and-keys.md](auth-and-keys.md).
 The Deepdock client installed on the customer's Windows PC next to their system. It connects
 outwards to Deepdock; nothing in the customer's network is opened to the internet. A device is
 identified by a UUID (`id`), carries a `label`, `hostname`, `os`, `clientVersion`, `status`
-(`connected`, `offline` or `inactive`), `lastSeenAt`, `lastKnownAt`, `pairedAt` (may be `null`),
+(`connected`, `syncing`, `offline` or `inactive`), `lastSeenAt`, `lastKnownAt`, `pairedAt` (may be `null`),
 `outdated` (an assigned action needs a newer client: it answers `device_outdated`) and the `systems` it reported (each with a `versionIssue` when `version` is missing, `blockedActions` when this device's client cannot run some actions yet: those answer `device_outdated` until the client updates, the others keep running, `execution` while the system is stopped, and `actions`: whether each of your actions on that system would be admitted now). An action whose system runs a program version Deepdock has not yet approved for it answers `version_not_covered`; nothing is sent to the system, and it works once Deepdock has approved that version.
 
 - **Pair**: take a device into your organisation with the 6-character code it shows while unpaired.
@@ -46,6 +46,7 @@ has a display `label` (may be `null`), a `version` the device reported (may be a
 | Field | Value | Meaning | What to do |
 |---|---|---|---|
 | device `status` | `connected` | the device is online and can run actions | normal |
+| device `status` | `syncing` | Deepdock is waiting for the device to report its client | show "syncing"; if a call answers `device_syncing`, retry after `Retry-After` |
 | device `status` | `offline` | the device is not connected right now (PC off, no network) | calls answer `device_offline` (also while `connected`, if a Deepdock restart cuts a call off); retry later, show "offline" |
 | device `status` | `inactive` | not connected for 7 days; still paired | as offline; check with the site whether the PC still exists |
 | device `lastKnownAt` | ISO time or `null` | the time of the device's last report while it is not connected. `null` while it is connected | show the last known state with this time; it may be out of date |

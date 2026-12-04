@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.0.2
+
+- Device status can now be `syncing`. Copy the skill again and update code that uses the
+  bundled clients to handle the new value. The CLI already shows the status it receives
+  in the device list and in `--json` output.
+
 ## 2.0.1
 
 - **Breaking for code that uses the bundled clients:** The device field `claimedAt` is now

@@ -9,6 +9,7 @@ import {
   type PairBody,
   type PendingWrite,
 } from '../../skill/references/clients/deepdock.ts'
+import { fakeDevice } from '../fakeApi.ts'
 import type { paths } from './devices.openapi.generated.ts'
 
 type Data<Response> = Response extends { content: { 'application/json': { data: infer T } } }
@@ -64,6 +65,15 @@ describe('the pinned device API', () => {
       const [method = '', path = ''] = call.split(' ')
       expect(pin.paths[path]?.[method.toLowerCase()], call).toBeDefined()
     }
+  })
+
+  it('returns a syncing device from the pairing response', async () => {
+    const device = fakeDevice({ status: 'syncing' })
+    const answer = async (_url: string | URL | Request): Promise<Response> =>
+      Response.json({ data: device }, { status: 201 })
+    const client = new Deepdock('ddk_test_canary', { fetch: answer as typeof fetch })
+
+    expect(await client.pair('ABC123')).toEqual(device)
   })
 
   it('refuses a write on version_not_covered instead of retrying it', async () => {

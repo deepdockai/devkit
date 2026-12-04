@@ -104,7 +104,7 @@ export type Device = {
   hostname: string
   os: string
   clientVersion: string | null
-  status: 'connected' | 'offline' | 'inactive'
+  status: 'connected' | 'offline' | 'inactive' | 'syncing'
   lastSeenAt: string | null
   /** While the device is not connected: when it last reported. `null` while connected. */
   lastKnownAt: string | null
