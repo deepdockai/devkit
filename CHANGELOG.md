@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 2.0.2
 
 - The bundled TypeScript and Python clients now default to a 45-second timeout per attempt.
   The skill documents the per-device limits, how long a call can wait, and when to retry
