@@ -105,10 +105,9 @@ def _unwrap(r: httpx.Response) -> Tuple[Any, Optional[str]]:
 
 
 class Deepdock:
-    def __init__(self, api_key: str, base: Optional[str] = None, timeout: float = 35.0,
+    def __init__(self, api_key: str, base: Optional[str] = None, timeout: float = 45.0,
                  client: Optional[httpx.Client] = None, max_attempts: int = 3, sleep=time.sleep):
-        # 35 s is above the worst answer (up to 10 s for the device's slot, then up to 20 s on the
-        # device), so the error code arrives before a client timeout.
+        # 45 s leaves room for up to 10 s for a free place and up to 30 s for the device's answer.
         # max_attempts: attempts per call on 503 target_busy (1 turns the retry off). The same
         # request is sent again, so a write keeps its idempotency key.
         self.max_attempts = max(1, int(max_attempts))

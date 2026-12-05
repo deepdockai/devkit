@@ -164,7 +164,7 @@ export type DeviceSystem = {
 export type DeepdockOptions = {
   /** Default: `DEEPDOCK_BASE_URL` from the environment (the CLI's own variable), else production. */
   base?: string
-  /** Per attempt, default 35 s: above the worst answer (up to 10 s for the device's slot, then up to 20 s on the device), so you receive the code instead of timing out first. */
+  /** Per attempt, default 45 s, allowing up to 10 s for a free place and up to 30 s for the device's answer. */
   timeoutMs?: number
   /** Attempts per call on `503 target_busy`, default 3; 1 turns the retry off. The same request is sent again, so a write keeps its idempotency key. */
   maxAttempts?: number
@@ -245,7 +245,7 @@ export class Deepdock {
     apiKey: string,
     {
       base = envBase() ?? 'https://api.deepdock.ai',
-      timeoutMs = 35_000,
+      timeoutMs = 45_000,
       maxAttempts = 3,
       fetch: fetchImpl = fetch,
       sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms)),

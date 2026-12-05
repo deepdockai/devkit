@@ -1,10 +1,16 @@
 # Changelog
 
-## 2.0.2
+## 2.0.3
 
 - Device status can now be `syncing`. Copy the skill again and update code that uses the
   bundled clients to handle the new value. The CLI already shows the status it receives
   in the device list and in `--json` output.
+
+## 2.0.2
+
+- The bundled TypeScript and Python clients now default to a 45-second timeout per attempt.
+  The skill documents the per-device limits, how long a call can wait, and when to retry
+  `target_busy`.
 
 ## 2.0.1
 

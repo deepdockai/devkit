@@ -120,10 +120,11 @@ and what your code does with the result.
   land. [references/idempotency.md](references/idempotency.md).
 - **Errors.** Every `/v1` code, whether to retry, and what to show the user:
   [references/errors.md](references/errors.md). Switch on `code`, never on `message`.
-- **Timeouts.** A call waits for the device; Deepdock gives up after 20 seconds and answers
-  `503 device_offline`. Set your own client timeout to 30 seconds and expect a read to take a
-  second or more. A client-side timeout or network failure on a write is handled exactly like
-  `device_offline`: retry with the same key.
+- **Timeouts.** A call can wait up to 10 seconds for a free place, then up to 30 seconds for the
+  device to answer. Set your HTTP client timeout to at least 45 seconds. If the device does
+  not answer in time, Deepdock returns `503 device_offline`. For a write that times out or
+  fails on the network, retry with the same key as you would for `device_offline`.
+  [Per-device limits and retries](references/calling-actions.md#timeouts-and-latency).
 - **Test data only.** Test against a demo device with invented, marked data: a `TEST-DEEPDOCK-`
   marker in every created record, no real customer data in fixtures, logs or prompts. [references/testing.md](references/testing.md).
 - **Authoring fields.** Some writes need a reference the system already knows (an author user, an
