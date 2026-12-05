@@ -2380,7 +2380,7 @@
             ]
           },
           "status": {
-            "enum": ["connected", "inactive", "offline"]
+            "enum": ["connected", "inactive", "offline", "syncing"]
           },
           "systems": {
             "type": "array",

@@ -230,7 +230,7 @@ export interface components {
       outdated: boolean
       pairedAt: string | null
       /** @enum {unknown} */
-      status: 'connected' | 'inactive' | 'offline'
+      status: 'connected' | 'inactive' | 'offline' | 'syncing'
       systems: {
         access: 'missing' | 'not_set_up' | 'ok' | 'outdated' | 'password_missing' | null
         accessLastCheckedAt: string | null

@@ -13,6 +13,7 @@ import { errorDocOf, execute, makeSandbox, type Sandbox, signInWith } from '../h
 
 let api: FakeApi
 let box: Sandbox
+const SYNCING_DEVICE_ID = 'a4d8c29e-3c41-4bbc-a4fe-d92602bc2558'
 
 beforeEach(async () => {
   api = await startFakeApi()
@@ -45,6 +46,11 @@ const seedDevices = (): void => {
       status: 'offline',
       lastSeenAt: new Date(Date.now() - 3 * 86400000).toISOString(),
       updateAvailable: '1.8.2',
+    }),
+    fakeDevice({
+      id: SYNCING_DEVICE_ID,
+      label: 'Setup PC',
+      status: 'syncing',
     }),
   )
 }
@@ -84,6 +90,7 @@ describe('devices list', () => {
     expect(outcome.stdout).toContain(DEVICE_ID)
     expect(outcome.stdout).toMatch(/Demo PC\s+connected\s+example-erp 25\.3\s+just now/)
     expect(outcome.stdout).toMatch(/Reception PC\s+offline\s+\(none reported\)\s+3 days ago/)
+    expect(outcome.stdout).toMatch(/Setup PC\s+syncing\s+\(none reported\)/)
     expect(outcome.stdout).not.toContain('internalNote')
     expect(outcome.stdout).not.toContain('2026-10-01T10:00:00Z')
     expect(outcome.stderr).toContain('Organisation: Muster IT (muster-it)')
@@ -101,6 +108,9 @@ describe('devices list', () => {
         api.state.devices.map(({ pairedAt, ...rest }) => rest),
       )
       expect(doc.data[0].internalNote).toBe('2026-10-01T10:00:00Z')
+      expect(doc.data).toContainEqual(
+        expect.objectContaining({ id: SYNCING_DEVICE_ID, status: 'syncing' }),
+      )
     },
   )
 
