@@ -78,8 +78,8 @@ curl -X POST "$BASE/v1/devices/$DEVICE/systems/example-erp/actions/downloadDocum
   (a document title can name a person): store and show it like any other record value.
 - The bundled clients do all of this in `download` (TypeScript: `{ bytes, contentType, filename }`;
   Python: `Download(content, content_type, filename)`), and throw `DeepdockTransportError` for a
-  short body. A large file can take longer than 35 seconds to transfer, so their timeout bounds the
-  wait for the answer and each gap between two reads, not the whole transfer.
+  short body. Their default 45-second timeout applies to the wait for the answer and to each gap
+  between reads. A large file can take longer to transfer.
 
 ### Writes (create and update)
 
@@ -146,18 +146,19 @@ Never invent an id, copy one from another device, or hard-code one from a test r
 - Every action call is sent to the customer's PC and run there. Expect a read to take from a few
   hundred milliseconds to a few seconds; a write about the same plus its verification.
 - Calls are fastest over one reused HTTP connection (keep-alive), because a fresh connection can hit a cold start.
-- A call can wait up to 10 seconds for the device's slot (`503 target_busy` with a `Retry-After`
-  header when it stays taken), then gets up to 20 seconds on the device (`503 device_offline`), so
-  the worst answer takes about 30 seconds. Set your HTTP client timeout to at least 35 seconds so
-  you receive the code instead of timing out first. The bundled clients do this and retry
-  `503 target_busy` up to three attempts, waiting the `Retry-After` seconds (at most 15), with the
-  same `Idempotency-Key`. A write that
-  timed out or failed on the network on your side may still have landed: retry with the same
-  `Idempotency-Key`.
+- Each device can run up to 8 reads, 1 write and 4 file downloads at once. Run calls sequentially
+  where order matters.
+- Up to 10 calls per device can wait for a free place, for up to 10 seconds. A call that gets no
+  place returns `503 target_busy` with `Retry-After: 1`. The call never ran. Retry after one second
+  and reuse the same `Idempotency-Key` for a write. The bundled clients allow up to three attempts
+  on `503 target_busy`, waiting the `Retry-After` seconds (at most 15) and keeping the same key.
+- Once the call is sent to the device, the API waits up to 30 seconds for an answer and returns
+  `503 device_offline` if it gets none. Allow about 40 seconds for the wait and answer combined,
+  and set your HTTP client timeout to at least 45 seconds. File transfers can take longer.
+  A write that timed out or failed on the network on your side may still have landed.
+  Retry with the same `Idempotency-Key`.
 - An answer that is not JSON (a proxy's 502 or 504 page) is a transport failure: for a write, the
   same rule, retry with the same key; never treat it as refused.
-- Run calls sequentially per device where order matters; there is no documented concurrency limit,
-  but the device is one PC in one office.
 - `GET /v1/devices/{deviceId}/systems` is a live call too; cache it for the duration of a user
   session rather than calling it per request.
 

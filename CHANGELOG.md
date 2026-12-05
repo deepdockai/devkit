@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- The bundled TypeScript and Python clients now default to a 45-second timeout per attempt.
+  The skill documents the per-device limits, how long a call can wait, and when to retry
+  `target_busy`.
+
 ## 2.0.1
 
 - **Breaking for code that uses the bundled clients:** The device field `claimedAt` is now
