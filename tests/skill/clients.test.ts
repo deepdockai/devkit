@@ -86,7 +86,7 @@ describe('the bundled TypeScript client retry', () => {
     expect(other.calls()).toBe(1)
   })
 
-  it('defaults to a 35 s timeout', async () => {
+  it('defaults to a 45 s timeout', async () => {
     const seen: AbortSignal[] = []
     const fetch = (async (_url: string, init: RequestInit) => {
       seen.push(init.signal as AbortSignal)
@@ -94,7 +94,8 @@ describe('the bundled TypeScript client retry', () => {
     }) as unknown as typeof globalThis.fetch
     const spy = vi.spyOn(AbortSignal, 'timeout')
     await new Deepdock('ddk_test_canary', { fetch }).release('d1')
-    expect(spy).toHaveBeenCalledWith(35_000)
+    expect(spy).toHaveBeenCalledWith(45_000)
+    expect(seen[0]).toBe(spy.mock.results[0]?.value)
     spy.mockRestore()
   })
 })
@@ -257,7 +258,7 @@ except ValueError:
   )
 
   it.skipIf(python.status !== 0)(
-    'retries 503 target_busy with Retry-After, then gives up, and times out after 35 s',
+    'passes a 45 s timeout to HTTPX and retries 503 target_busy with Retry-After before giving up',
     () => {
       const run = spawnSync(
         'python3',
@@ -277,20 +278,19 @@ sys.modules["httpx"] = types.SimpleNamespace(Client=Stub, Headers=dict, HTTPErro
 spec = importlib.util.spec_from_file_location("deepdock", sys.argv[1])
 mod = importlib.util.module_from_spec(spec); sys.modules["deepdock"] = mod; spec.loader.exec_module(mod)
 waits = []
-stub = Stub(); dd = mod.Deepdock("ddk_test_canary", client=stub, sleep=waits.append)
+dd = mod.Deepdock("ddk_test_canary", sleep=waits.append)
 try:
     dd.write("d1", "s", "a", "create", "key-12345678", {})
 except mod.DeepdockError as e:
-    print(e.code, e.retry_after, stub.n, waits)
-import inspect
-print(inspect.signature(mod.Deepdock.__init__).parameters["timeout"].default)
+    print(e.code, e.retry_after, dd.c.n, waits)
+print(dd.c.timeout)
 `,
           pyClient,
         ],
         { encoding: 'utf8' },
       )
       expect(run.stderr).toBe('')
-      expect(run.stdout.trim().replace(/\r\n/g, '\n')).toBe('target_busy 2 3 [2.0, 2.0]\n35.0')
+      expect(run.stdout.trim().replace(/\r\n/g, '\n')).toBe('target_busy 2 3 [2.0, 2.0]\n45.0')
     },
   )
 

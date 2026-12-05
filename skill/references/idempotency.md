@@ -38,11 +38,11 @@ example to avoid double-logging.
 
 ### `503 device_offline` on a write
 
-The device did not answer within 20 seconds, was not connected, or the call was cut off inside Deepdock by a restart or deploy. **The write may still have
-landed.** Retry with the **same key**: you get either the stored result (replayed) or a fresh run,
-never two writes. Back off between retries (seconds, then minutes); a device can be off for hours,
-so the retry runs from the persisted pending write in a job or queue, not inside the request that
-started it. A client-side timeout or a network failure on a write is the same case: same key.
+The device did not answer within 30 seconds after the call was sent to it, was not connected, or
+the call was interrupted. **The write may still have landed.** Retry with the **same key**: you get
+either the stored result (replayed) or a fresh run, never two writes. Back off between retries
+(seconds, then minutes). A device can be off for hours, so run retries from the persisted pending
+write in a job or queue. For a client-side timeout or network failure on a write, reuse the same key.
 
 ### `500 outcome_unknown`
 
@@ -92,7 +92,7 @@ const res = await fetch(url, {
     'Content-Type': 'application/json',
   },
   body: JSON.stringify(input),
-  signal: AbortSignal.timeout(35_000),
+  signal: AbortSignal.timeout(45_000),
 })
 const replayed = res.headers.get('Idempotent-Replayed') === 'true'
 ```
