@@ -2,8 +2,9 @@
 
 ## 2.0.4
 
-- Refresh the device API pin for HTTP 408 `body_timeout`. The CLI returns exit 3 for this
-  answer, and the bundled write examples keep the same idempotency key when retrying.
+- Refresh the device API pin for HTTP 408 `body_timeout`. The CLI returns exit 3 for this answer.
+- The bundled TypeScript and Python clients previously marked writes that received `body_timeout`
+  as refused. They now retry those writes with the same idempotency key. Copy the skill again.
 
 ## 2.0.3
 
