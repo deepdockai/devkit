@@ -66,6 +66,52 @@ describe('the pinned device API', () => {
     }
   })
 
+  it('retries a body_timeout write with the original input and idempotency key', async () => {
+    const row: PendingWrite = {
+      key: 'note-12345678',
+      deviceId: 'd1',
+      system: 'example-erp',
+      action: 'createNote',
+      operation: 'create',
+      input: { text: 'Example note' },
+      status: 'pending',
+      conflictRetries: 0,
+    }
+    const requests: { body: unknown; key: string | null }[] = []
+    const send = async (_url: string | URL | Request, init?: RequestInit): Promise<Response> => {
+      requests.push({
+        body: JSON.parse(String(init?.body)),
+        key: new Headers(init?.headers).get('Idempotency-Key'),
+      })
+      return requests.length === 1
+        ? Response.json(
+            {
+              error: {
+                code: 'body_timeout',
+                message: 'request body read timed out',
+                requestId: 'r1',
+              },
+            },
+            { status: 408 },
+          )
+        : Response.json({ data: { id: 'note-1' } })
+    }
+    const client = new Deepdock('ddk_test_canary', { fetch: send as typeof fetch })
+
+    const pending = await attempt(client, row)
+    expect(pending).toEqual({ ...row, status: 'sent', requestId: 'r1' })
+    expect(requests).toEqual([{ body: row.input, key: row.key }])
+
+    expect(await attempt(client, pending)).toMatchObject({
+      status: 'done',
+      result: { id: 'note-1' },
+    })
+    expect(requests).toEqual([
+      { body: row.input, key: row.key },
+      { body: row.input, key: row.key },
+    ])
+  })
+
   it('refuses a write on version_not_covered instead of retrying it', async () => {
     let calls = 0
     const refuse = async (_url: string | URL | Request): Promise<Response> => {

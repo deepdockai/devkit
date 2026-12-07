@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.0.4
+
+- Refresh the device API pin for HTTP 408 `body_timeout`. The CLI returns exit 3 for this
+  answer, and the bundled write examples keep the same idempotency key when retrying.
+
 ## 2.0.3
 
 - Device status can now be `syncing`. Copy the skill again and update code that uses the

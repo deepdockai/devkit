@@ -151,6 +151,7 @@ export interface components {
         code:
           | 'invalid_request'
           | 'payload_too_large'
+          | 'body_timeout'
           | 'cli_outdated'
           | 'unauthenticated'
           | 'partner_not_approved'
@@ -637,6 +638,24 @@ export interface operations {
             error?: {
               /** @enum {unknown} */
               code?: 'pairing_code_invalid' | 'device_not_found'
+            }
+          }
+        }
+      }
+      /**
+       * @description Request body read timed out (body_timeout)
+       *
+       *     - body_timeout: Deepdock did not receive the request body in time, or did not receive the input part and file headers of a multipart upload in time. No action ran. Send the request again, using the same Idempotency-Key for a write
+       */
+      408: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['Error'] & {
+            error?: {
+              /** @enum {unknown} */
+              code?: 'body_timeout'
             }
           }
         }

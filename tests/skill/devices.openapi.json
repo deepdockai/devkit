@@ -72,7 +72,10 @@
                           "type": "object",
                           "properties": {
                             "code": {
-                              "enum": ["invalid_request"]
+                              "enum": ["invalid_request"],
+                              "x-enum-descriptions": [
+                                "the path, the query or the body is malformed: the body is not a JSON object, or the body names a key more than once, or a value is in the URL (inputs go in the JSON body); also the code of a 405, an action called with another method than its own"
+                              ]
                             }
                           }
                         }
@@ -100,7 +103,8 @@
                           "type": "object",
                           "properties": {
                             "code": {
-                              "enum": ["unauthenticated"]
+                              "enum": ["unauthenticated"],
+                              "x-enum-descriptions": ["the API key is missing or wrong"]
                             }
                           }
                         }
@@ -136,7 +140,11 @@
                           "type": "object",
                           "properties": {
                             "code": {
-                              "enum": ["partner_not_approved", "partner_deactivated"]
+                              "enum": ["partner_not_approved", "partner_deactivated"],
+                              "x-enum-descriptions": [
+                                "the key belongs to an organisation that Deepdock has not approved yet",
+                                "the key belongs to an organisation that Deepdock has deactivated"
+                              ]
                             }
                           }
                         }
@@ -164,7 +172,10 @@
                           "type": "object",
                           "properties": {
                             "code": {
-                              "enum": ["invalid_input"]
+                              "enum": ["invalid_input"],
+                              "x-enum-descriptions": [
+                                "an input is not its declared type or is outside its declared length, bounds or list, a required input is left out, a name is not an input of the action, or the page window is invalid; `error.fields` lists every input the cloud found, and the device names the inputs it refuses in `error.fields`. A refusal without `fields` carries only a message. A refusal the action itself declares may carry only a message, without `fields`"
+                              ]
                             }
                           }
                         }
@@ -192,7 +203,10 @@
                           "type": "object",
                           "properties": {
                             "code": {
-                              "enum": ["rate_limited"]
+                              "enum": ["rate_limited"],
+                              "x-enum-descriptions": [
+                                "too many calls with this key in the last minute, or too many failed pairing attempts; wait for Retry-After seconds (retryAfterSeconds in the body) when the answer carries them, otherwise a minute, and retry"
+                              ]
                             }
                           }
                         }
@@ -220,7 +234,10 @@
                           "type": "object",
                           "properties": {
                             "code": {
-                              "enum": ["internal_error"]
+                              "enum": ["internal_error"],
+                              "x-enum-descriptions": [
+                                "internal error; requestId names the request for support"
+                              ]
                             }
                           }
                         }
@@ -248,7 +265,10 @@
                           "type": "object",
                           "properties": {
                             "code": {
-                              "enum": ["temporarily_unavailable"]
+                              "enum": ["temporarily_unavailable"],
+                              "x-enum-descriptions": [
+                                "the key, the device or our database could not be checked because of an outage on our side; retry after the Retry-After seconds"
+                              ]
                             }
                           }
                         }
@@ -308,7 +328,10 @@
                           "type": "object",
                           "properties": {
                             "code": {
-                              "enum": ["invalid_request"]
+                              "enum": ["invalid_request"],
+                              "x-enum-descriptions": [
+                                "the path, the query or the body is malformed: the body is not a JSON object, or the body names a key more than once, or a value is in the URL (inputs go in the JSON body); also the code of a 405, an action called with another method than its own"
+                              ]
                             }
                           }
                         }
@@ -336,7 +359,8 @@
                           "type": "object",
                           "properties": {
                             "code": {
-                              "enum": ["unauthenticated"]
+                              "enum": ["unauthenticated"],
+                              "x-enum-descriptions": ["the API key is missing or wrong"]
                             }
                           }
                         }
@@ -372,7 +396,11 @@
                           "type": "object",
                           "properties": {
                             "code": {
-                              "enum": ["partner_not_approved", "partner_deactivated"]
+                              "enum": ["partner_not_approved", "partner_deactivated"],
+                              "x-enum-descriptions": [
+                                "the key belongs to an organisation that Deepdock has not approved yet",
+                                "the key belongs to an organisation that Deepdock has deactivated"
+                              ]
                             }
                           }
                         }
@@ -400,7 +428,42 @@
                           "type": "object",
                           "properties": {
                             "code": {
-                              "enum": ["pairing_code_invalid", "device_not_found"]
+                              "enum": ["pairing_code_invalid", "device_not_found"],
+                              "x-enum-descriptions": [
+                                "the code is unknown, expired or already used",
+                                "no device of this key has that id"
+                              ]
+                            }
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "408": {
+            "description": "Request body read timed out (body_timeout)\n\n- body_timeout: Deepdock did not receive the request body in time, or did not receive the input part and file headers of a multipart upload in time. No action ran. Send the request again, using the same Idempotency-Key for a write",
+            "x-error-codes": ["body_timeout"],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "error": {
+                          "type": "object",
+                          "properties": {
+                            "code": {
+                              "enum": ["body_timeout"],
+                              "x-enum-descriptions": [
+                                "Deepdock did not receive the request body in time, or did not receive the input part and file headers of a multipart upload in time. No action ran. Send the request again, using the same Idempotency-Key for a write"
+                              ]
                             }
                           }
                         }
@@ -428,7 +491,11 @@
                           "type": "object",
                           "properties": {
                             "code": {
-                              "enum": ["other_partner_build", "device_update_required"]
+                              "enum": ["other_partner_build", "device_update_required"],
+                              "x-enum-descriptions": [
+                                "the device runs another partner's client; install your own build on it",
+                                "the device's Deepdock client is too old for a system of your organisation (error.reason is `lacks`), or has not reported its client yet (`unreported`, retry in a minute); update the client on the device"
+                              ]
                             }
                           }
                         }
@@ -456,7 +523,10 @@
                           "type": "object",
                           "properties": {
                             "code": {
-                              "enum": ["payload_too_large"]
+                              "enum": ["payload_too_large"],
+                              "x-enum-descriptions": [
+                                "the request body is over its limit: 1 MiB, or the action's file limit"
+                              ]
                             }
                           }
                         }
@@ -484,7 +554,10 @@
                           "type": "object",
                           "properties": {
                             "code": {
-                              "enum": ["rate_limited"]
+                              "enum": ["rate_limited"],
+                              "x-enum-descriptions": [
+                                "too many calls with this key in the last minute, or too many failed pairing attempts; wait for Retry-After seconds (retryAfterSeconds in the body) when the answer carries them, otherwise a minute, and retry"
+                              ]
                             }
                           }
                         }
@@ -512,7 +585,10 @@
                           "type": "object",
                           "properties": {
                             "code": {
-                              "enum": ["internal_error"]
+                              "enum": ["internal_error"],
+                              "x-enum-descriptions": [
+                                "internal error; requestId names the request for support"
+                              ]
                             }
                           }
                         }
@@ -540,7 +616,10 @@
                           "type": "object",
                           "properties": {
                             "code": {
-                              "enum": ["temporarily_unavailable"]
+                              "enum": ["temporarily_unavailable"],
+                              "x-enum-descriptions": [
+                                "the key, the device or our database could not be checked because of an outage on our side; retry after the Retry-After seconds"
+                              ]
                             }
                           }
                         }
@@ -603,7 +682,10 @@
                           "type": "object",
                           "properties": {
                             "code": {
-                              "enum": ["invalid_request"]
+                              "enum": ["invalid_request"],
+                              "x-enum-descriptions": [
+                                "the path, the query or the body is malformed: the body is not a JSON object, or the body names a key more than once, or a value is in the URL (inputs go in the JSON body); also the code of a 405, an action called with another method than its own"
+                              ]
                             }
                           }
                         }
@@ -631,7 +713,8 @@
                           "type": "object",
                           "properties": {
                             "code": {
-                              "enum": ["unauthenticated"]
+                              "enum": ["unauthenticated"],
+                              "x-enum-descriptions": ["the API key is missing or wrong"]
                             }
                           }
                         }
@@ -667,7 +750,11 @@
                           "type": "object",
                           "properties": {
                             "code": {
-                              "enum": ["partner_not_approved", "partner_deactivated"]
+                              "enum": ["partner_not_approved", "partner_deactivated"],
+                              "x-enum-descriptions": [
+                                "the key belongs to an organisation that Deepdock has not approved yet",
+                                "the key belongs to an organisation that Deepdock has deactivated"
+                              ]
                             }
                           }
                         }
@@ -695,7 +782,8 @@
                           "type": "object",
                           "properties": {
                             "code": {
-                              "enum": ["device_not_found"]
+                              "enum": ["device_not_found"],
+                              "x-enum-descriptions": ["no device of this key has that id"]
                             }
                           }
                         }
@@ -723,7 +811,10 @@
                           "type": "object",
                           "properties": {
                             "code": {
-                              "enum": ["rate_limited"]
+                              "enum": ["rate_limited"],
+                              "x-enum-descriptions": [
+                                "too many calls with this key in the last minute, or too many failed pairing attempts; wait for Retry-After seconds (retryAfterSeconds in the body) when the answer carries them, otherwise a minute, and retry"
+                              ]
                             }
                           }
                         }
@@ -751,7 +842,10 @@
                           "type": "object",
                           "properties": {
                             "code": {
-                              "enum": ["internal_error"]
+                              "enum": ["internal_error"],
+                              "x-enum-descriptions": [
+                                "internal error; requestId names the request for support"
+                              ]
                             }
                           }
                         }
@@ -779,7 +873,10 @@
                           "type": "object",
                           "properties": {
                             "code": {
-                              "enum": ["temporarily_unavailable"]
+                              "enum": ["temporarily_unavailable"],
+                              "x-enum-descriptions": [
+                                "the key, the device or our database could not be checked because of an outage on our side; retry after the Retry-After seconds"
+                              ]
                             }
                           }
                         }
@@ -840,7 +937,10 @@
                           "type": "object",
                           "properties": {
                             "code": {
-                              "enum": ["invalid_request"]
+                              "enum": ["invalid_request"],
+                              "x-enum-descriptions": [
+                                "the path, the query or the body is malformed: the body is not a JSON object, or the body names a key more than once, or a value is in the URL (inputs go in the JSON body); also the code of a 405, an action called with another method than its own"
+                              ]
                             }
                           }
                         }
@@ -868,7 +968,8 @@
                           "type": "object",
                           "properties": {
                             "code": {
-                              "enum": ["unauthenticated"]
+                              "enum": ["unauthenticated"],
+                              "x-enum-descriptions": ["the API key is missing or wrong"]
                             }
                           }
                         }
@@ -904,7 +1005,11 @@
                           "type": "object",
                           "properties": {
                             "code": {
-                              "enum": ["partner_not_approved", "partner_deactivated"]
+                              "enum": ["partner_not_approved", "partner_deactivated"],
+                              "x-enum-descriptions": [
+                                "the key belongs to an organisation that Deepdock has not approved yet",
+                                "the key belongs to an organisation that Deepdock has deactivated"
+                              ]
                             }
                           }
                         }
@@ -932,7 +1037,8 @@
                           "type": "object",
                           "properties": {
                             "code": {
-                              "enum": ["device_not_found"]
+                              "enum": ["device_not_found"],
+                              "x-enum-descriptions": ["no device of this key has that id"]
                             }
                           }
                         }
@@ -960,7 +1066,10 @@
                           "type": "object",
                           "properties": {
                             "code": {
-                              "enum": ["rate_limited"]
+                              "enum": ["rate_limited"],
+                              "x-enum-descriptions": [
+                                "too many calls with this key in the last minute, or too many failed pairing attempts; wait for Retry-After seconds (retryAfterSeconds in the body) when the answer carries them, otherwise a minute, and retry"
+                              ]
                             }
                           }
                         }
@@ -988,7 +1097,10 @@
                           "type": "object",
                           "properties": {
                             "code": {
-                              "enum": ["internal_error"]
+                              "enum": ["internal_error"],
+                              "x-enum-descriptions": [
+                                "internal error; requestId names the request for support"
+                              ]
                             }
                           }
                         }
@@ -1016,7 +1128,10 @@
                           "type": "object",
                           "properties": {
                             "code": {
-                              "enum": ["temporarily_unavailable"]
+                              "enum": ["temporarily_unavailable"],
+                              "x-enum-descriptions": [
+                                "the key, the device or our database could not be checked because of an outage on our side; retry after the Retry-After seconds"
+                              ]
                             }
                           }
                         }
@@ -1097,7 +1212,10 @@
                           "type": "object",
                           "properties": {
                             "code": {
-                              "enum": ["invalid_request"]
+                              "enum": ["invalid_request"],
+                              "x-enum-descriptions": [
+                                "the path, the query or the body is malformed: the body is not a JSON object, or the body names a key more than once, or a value is in the URL (inputs go in the JSON body); also the code of a 405, an action called with another method than its own"
+                              ]
                             }
                           }
                         }
@@ -1125,7 +1243,8 @@
                           "type": "object",
                           "properties": {
                             "code": {
-                              "enum": ["unauthenticated"]
+                              "enum": ["unauthenticated"],
+                              "x-enum-descriptions": ["the API key is missing or wrong"]
                             }
                           }
                         }
@@ -1161,7 +1280,11 @@
                           "type": "object",
                           "properties": {
                             "code": {
-                              "enum": ["partner_not_approved", "partner_deactivated"]
+                              "enum": ["partner_not_approved", "partner_deactivated"],
+                              "x-enum-descriptions": [
+                                "the key belongs to an organisation that Deepdock has not approved yet",
+                                "the key belongs to an organisation that Deepdock has deactivated"
+                              ]
                             }
                           }
                         }
@@ -1189,7 +1312,10 @@
                           "type": "object",
                           "properties": {
                             "code": {
-                              "enum": ["invalid_input"]
+                              "enum": ["invalid_input"],
+                              "x-enum-descriptions": [
+                                "an input is not its declared type or is outside its declared length, bounds or list, a required input is left out, a name is not an input of the action, or the page window is invalid; `error.fields` lists every input the cloud found, and the device names the inputs it refuses in `error.fields`. A refusal without `fields` carries only a message. A refusal the action itself declares may carry only a message, without `fields`"
+                              ]
                             }
                           }
                         }
@@ -1217,7 +1343,10 @@
                           "type": "object",
                           "properties": {
                             "code": {
-                              "enum": ["rate_limited"]
+                              "enum": ["rate_limited"],
+                              "x-enum-descriptions": [
+                                "too many calls with this key in the last minute, or too many failed pairing attempts; wait for Retry-After seconds (retryAfterSeconds in the body) when the answer carries them, otherwise a minute, and retry"
+                              ]
                             }
                           }
                         }
@@ -1245,7 +1374,10 @@
                           "type": "object",
                           "properties": {
                             "code": {
-                              "enum": ["internal_error"]
+                              "enum": ["internal_error"],
+                              "x-enum-descriptions": [
+                                "internal error; requestId names the request for support"
+                              ]
                             }
                           }
                         }
@@ -1273,7 +1405,10 @@
                           "type": "object",
                           "properties": {
                             "code": {
-                              "enum": ["temporarily_unavailable"]
+                              "enum": ["temporarily_unavailable"],
+                              "x-enum-descriptions": [
+                                "the key, the device or our database could not be checked because of an outage on our side; retry after the Retry-After seconds"
+                              ]
                             }
                           }
                         }
@@ -1337,7 +1472,8 @@
                           "type": "object",
                           "properties": {
                             "code": {
-                              "enum": ["unauthenticated"]
+                              "enum": ["unauthenticated"],
+                              "x-enum-descriptions": ["the API key is missing or wrong"]
                             }
                           }
                         }
@@ -1373,7 +1509,11 @@
                           "type": "object",
                           "properties": {
                             "code": {
-                              "enum": ["partner_not_approved", "partner_deactivated"]
+                              "enum": ["partner_not_approved", "partner_deactivated"],
+                              "x-enum-descriptions": [
+                                "the key belongs to an organisation that Deepdock has not approved yet",
+                                "the key belongs to an organisation that Deepdock has deactivated"
+                              ]
                             }
                           }
                         }
@@ -1401,7 +1541,10 @@
                           "type": "object",
                           "properties": {
                             "code": {
-                              "enum": ["action_not_found"]
+                              "enum": ["action_not_found"],
+                              "x-enum-descriptions": [
+                                "the device has no such action, or none of the system's actions is assigned to the key"
+                              ]
                             }
                           }
                         }
@@ -1429,7 +1572,10 @@
                           "type": "object",
                           "properties": {
                             "code": {
-                              "enum": ["rate_limited"]
+                              "enum": ["rate_limited"],
+                              "x-enum-descriptions": [
+                                "too many calls with this key in the last minute, or too many failed pairing attempts; wait for Retry-After seconds (retryAfterSeconds in the body) when the answer carries them, otherwise a minute, and retry"
+                              ]
                             }
                           }
                         }
@@ -1457,7 +1603,10 @@
                           "type": "object",
                           "properties": {
                             "code": {
-                              "enum": ["internal_error"]
+                              "enum": ["internal_error"],
+                              "x-enum-descriptions": [
+                                "internal error; requestId names the request for support"
+                              ]
                             }
                           }
                         }
@@ -1485,7 +1634,10 @@
                           "type": "object",
                           "properties": {
                             "code": {
-                              "enum": ["temporarily_unavailable"]
+                              "enum": ["temporarily_unavailable"],
+                              "x-enum-descriptions": [
+                                "the key, the device or our database could not be checked because of an outage on our side; retry after the Retry-After seconds"
+                              ]
                             }
                           }
                         }
@@ -1564,7 +1716,10 @@
                           "type": "object",
                           "properties": {
                             "code": {
-                              "enum": ["invalid_request"]
+                              "enum": ["invalid_request"],
+                              "x-enum-descriptions": [
+                                "the path, the query or the body is malformed: the body is not a JSON object, or the body names a key more than once, or a value is in the URL (inputs go in the JSON body); also the code of a 405, an action called with another method than its own"
+                              ]
                             }
                           }
                         }
@@ -1592,7 +1747,8 @@
                           "type": "object",
                           "properties": {
                             "code": {
-                              "enum": ["unauthenticated"]
+                              "enum": ["unauthenticated"],
+                              "x-enum-descriptions": ["the API key is missing or wrong"]
                             }
                           }
                         }
@@ -1628,7 +1784,11 @@
                           "type": "object",
                           "properties": {
                             "code": {
-                              "enum": ["partner_not_approved", "partner_deactivated"]
+                              "enum": ["partner_not_approved", "partner_deactivated"],
+                              "x-enum-descriptions": [
+                                "the key belongs to an organisation that Deepdock has not approved yet",
+                                "the key belongs to an organisation that Deepdock has deactivated"
+                              ]
                             }
                           }
                         }
@@ -1660,6 +1820,11 @@
                                 "device_not_found",
                                 "action_not_found",
                                 "system_not_on_device"
+                              ],
+                              "x-enum-descriptions": [
+                                "no device of this key has that id",
+                                "the device has no such action, or none of the system's actions is assigned to the key",
+                                "the system is unavailable on this device. `systems` lists only systems you have enabled that the device reported or that have actions assigned to you"
                               ]
                             }
                           }
@@ -1688,7 +1853,10 @@
                           "type": "object",
                           "properties": {
                             "code": {
-                              "enum": ["device_learning_only"]
+                              "enum": ["device_learning_only"],
+                              "x-enum-descriptions": [
+                                "this PC runs the Deepdock client for learning only; install the Deepdock service on it to run actions, then retry"
+                              ]
                             }
                           }
                         }
@@ -1716,7 +1884,10 @@
                           "type": "object",
                           "properties": {
                             "code": {
-                              "enum": ["rate_limited"]
+                              "enum": ["rate_limited"],
+                              "x-enum-descriptions": [
+                                "too many calls with this key in the last minute, or too many failed pairing attempts; wait for Retry-After seconds (retryAfterSeconds in the body) when the answer carries them, otherwise a minute, and retry"
+                              ]
                             }
                           }
                         }
@@ -1744,7 +1915,10 @@
                           "type": "object",
                           "properties": {
                             "code": {
-                              "enum": ["internal_error"]
+                              "enum": ["internal_error"],
+                              "x-enum-descriptions": [
+                                "internal error; requestId names the request for support"
+                              ]
                             }
                           }
                         }
@@ -1772,7 +1946,10 @@
                           "type": "object",
                           "properties": {
                             "code": {
-                              "enum": ["temporarily_unavailable"]
+                              "enum": ["temporarily_unavailable"],
+                              "x-enum-descriptions": [
+                                "the key, the device or our database could not be checked because of an outage on our side; retry after the Retry-After seconds"
+                              ]
                             }
                           }
                         }
@@ -1842,7 +2019,10 @@
                           "type": "object",
                           "properties": {
                             "code": {
-                              "enum": ["invalid_request"]
+                              "enum": ["invalid_request"],
+                              "x-enum-descriptions": [
+                                "the path, the query or the body is malformed: the body is not a JSON object, or the body names a key more than once, or a value is in the URL (inputs go in the JSON body); also the code of a 405, an action called with another method than its own"
+                              ]
                             }
                           }
                         }
@@ -1870,7 +2050,8 @@
                           "type": "object",
                           "properties": {
                             "code": {
-                              "enum": ["unauthenticated"]
+                              "enum": ["unauthenticated"],
+                              "x-enum-descriptions": ["the API key is missing or wrong"]
                             }
                           }
                         }
@@ -1906,7 +2087,11 @@
                           "type": "object",
                           "properties": {
                             "code": {
-                              "enum": ["partner_not_approved", "partner_deactivated"]
+                              "enum": ["partner_not_approved", "partner_deactivated"],
+                              "x-enum-descriptions": [
+                                "the key belongs to an organisation that Deepdock has not approved yet",
+                                "the key belongs to an organisation that Deepdock has deactivated"
+                              ]
                             }
                           }
                         }
@@ -1934,7 +2119,8 @@
                           "type": "object",
                           "properties": {
                             "code": {
-                              "enum": ["device_not_found"]
+                              "enum": ["device_not_found"],
+                              "x-enum-descriptions": ["no device of this key has that id"]
                             }
                           }
                         }
@@ -1966,6 +2152,11 @@
                                 "device_outdated",
                                 "device_learning_only",
                                 "device_connected_twice"
+                              ],
+                              "x-enum-descriptions": [
+                                "the device runs a Deepdock client too old for this call; update the Deepdock client on the device (it updates itself when a newer version is released), then retry",
+                                "this PC runs the Deepdock client for learning only; install the Deepdock service on it to run actions, then retry",
+                                "two PCs are connected with this device identity (a copied PC or VM snapshot); nothing was run, so the Idempotency-Key is free; a person shuts the copy down, and calls work again about five minutes after only one is connected"
                               ]
                             }
                           }
@@ -1994,7 +2185,10 @@
                           "type": "object",
                           "properties": {
                             "code": {
-                              "enum": ["rate_limited"]
+                              "enum": ["rate_limited"],
+                              "x-enum-descriptions": [
+                                "too many calls with this key in the last minute, or too many failed pairing attempts; wait for Retry-After seconds (retryAfterSeconds in the body) when the answer carries them, otherwise a minute, and retry"
+                              ]
                             }
                           }
                         }
@@ -2022,7 +2216,10 @@
                           "type": "object",
                           "properties": {
                             "code": {
-                              "enum": ["internal_error"]
+                              "enum": ["internal_error"],
+                              "x-enum-descriptions": [
+                                "internal error; requestId names the request for support"
+                              ]
                             }
                           }
                         }
@@ -2050,7 +2247,10 @@
                           "type": "object",
                           "properties": {
                             "code": {
-                              "enum": ["device_answer_unreadable"]
+                              "enum": ["device_answer_unreadable"],
+                              "x-enum-descriptions": [
+                                "the device answered in a form this API cannot read; a retry does not help until the device's Deepdock client is updated; requestId names the request for support"
+                              ]
                             }
                           }
                         }
@@ -2078,7 +2278,11 @@
                           "type": "object",
                           "properties": {
                             "code": {
-                              "enum": ["device_offline", "temporarily_unavailable"]
+                              "enum": ["device_offline", "temporarily_unavailable"],
+                              "x-enum-descriptions": [
+                                "the device is not connected, did not answer in time, is shutting down, or the call was cut off inside Deepdock; retry after the Retry-After seconds (a write with the same Idempotency-Key)",
+                                "the key, the device or our database could not be checked because of an outage on our side; retry after the Retry-After seconds"
+                              ]
                             }
                           }
                         }
@@ -2189,6 +2393,7 @@
                 "enum": [
                   "invalid_request",
                   "payload_too_large",
+                  "body_timeout",
                   "cli_outdated",
                   "unauthenticated",
                   "partner_not_approved",

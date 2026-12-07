@@ -76,6 +76,7 @@ export const EXIT_CODES: Record<ApiErrorCode | PartnerApiCode | CliCode, ExitCod
   // The file broke off before the device had it whole; this call wrote nothing, so a resend with the
   // same file and key is safe.
   upload_incomplete: 3,
+  body_timeout: 3,
   device_offline: 3,
   device_timeout: 3,
   device_syncing: 3,
