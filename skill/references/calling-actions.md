@@ -152,6 +152,8 @@ Never invent an id, copy one from another device, or hard-code one from a test r
   place returns `503 target_busy` with `Retry-After: 1`. The call never ran. Retry after one second
   and reuse the same `Idempotency-Key` for a write. The bundled clients allow up to three attempts
   on `503 target_busy`, waiting the `Retry-After` seconds (at most 15) and keeping the same key.
+- If the request body stalls, the API can return `408 body_timeout` before the action runs.
+  Send the request again with the same `Idempotency-Key` for a write.
 - Once the call is sent to the device, the API waits up to 30 seconds for an answer and returns
   `503 device_offline` if it gets none. Allow about 40 seconds for the wait and answer combined,
   and set your HTTP client timeout to at least 45 seconds. File transfers can take longer.

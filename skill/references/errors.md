@@ -25,6 +25,7 @@ with the **same** `Idempotency-Key`); **Show** says what the end user should see
 |---|---|---|---|---|
 | `invalid_request` | 400 (405 for a method other than the action's own) | malformed request: missing or malformed `Idempotency-Key`; a body that is not an object; a malformed pairing code or device id; a query string on an action path (inputs go in the JSON body); an action called with a method other than its own (`405`, `Allow` names the one: `POST` for a read or create, `PATCH` for an update) | no; fix the code | nothing; a developer bug |
 | `payload_too_large` | 413 | the request body is over 1 MiB | no; send less | nothing; a developer bug, or shorten the text |
+| `body_timeout` | 408 | Deepdock timed out reading the request body or the initial input and file headers of a multipart upload. The action or pairing did not run | yes; resend the request. A write keeps its `Idempotency-Key` | "the request upload timed out; try again" |
 | `unauthenticated` | 401 | the key is missing, malformed, for the other environment, unknown, revoked or expired | no | "Deepdock API key refused; check it in the dashboard" to an operator |
 | `partner_not_approved` | 403 | your organisation is waiting for approval by Deepdock; no key of it works yet. Keys made before the approval start working once it is given | no, until Deepdock approves; then yes | "our Deepdock account is waiting for approval; contact Deepdock" |
 | `partner_deactivated` | 403 | Deepdock has deactivated your organisation: no key of it works and its devices are disconnected. Keys and devices work again once Deepdock reactivates it | no, until Deepdock reactivates it; then yes | "our Deepdock account is deactivated; contact Deepdock" |
@@ -133,6 +134,7 @@ const REACTION: Record<string, Reaction> = {
   credentials_rejected: 'wait-setup',
   certificate_changed: 'wait-setup',
   upload_incomplete: 'retry-same-key',
+  body_timeout: 'retry-same-key',
   device_offline: 'retry-same-key',
   device_timeout: 'retry-same-key',
   device_syncing: 'retry-same-key',

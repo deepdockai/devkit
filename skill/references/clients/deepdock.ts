@@ -497,6 +497,7 @@ const RETRY_SAME_KEY = new Set([
   'device_syncing',
   'device_outdated',
   'upload_incomplete',
+  'body_timeout',
   'target_busy',
   'temporarily_unavailable',
   'internal_error',

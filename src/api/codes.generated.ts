@@ -4,6 +4,7 @@
 export const API_ERROR_CODES = [
   'invalid_request',
   'payload_too_large',
+  'body_timeout',
   'cli_outdated',
   'unauthenticated',
   'partner_not_approved',

@@ -38,6 +38,7 @@ const DESIGN_TABLE: Record<number, string[]> = {
     'device_syncing',
     'device_outdated',
     'upload_incomplete',
+    'body_timeout',
     'action_paused',
     'access_outdated',
     'access_missing',
@@ -140,7 +141,12 @@ describe('error codes', () => {
     expect(EXIT_CODES.outcome_unknown).toBe(3)
   })
 
+  it('classifies a 408 body_timeout answer as retry later', () => {
+    expect(exitCodeFor('body_timeout', 408)).toBe(3)
+  })
+
   it('falls back on the status for a code this build does not know', () => {
+    expect(exitCodeFor('brand_new_code', 408)).toBe(2)
     expect(exitCodeFor('brand_new_code', 409)).toBe(2)
     expect(exitCodeFor('brand_new_code', 502)).toBe(3)
   })
