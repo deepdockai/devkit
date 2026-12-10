@@ -2829,8 +2829,8 @@
             "description": "The device’s connection and initial sync state.",
             "x-enum-descriptions": [
               "The device is connected to Deepdock.",
-              "The device has not connected for seven days and becomes active when it reconnects.",
-              "The device is disconnected and was last seen within seven days.",
+              "The device has not connected for 7 days and becomes active when it reconnects.",
+              "The device is disconnected and was last seen within 7 days.",
               "The device was paired recently and is waiting for its first complete report, for up to 90 seconds."
             ]
           },
@@ -3258,7 +3258,7 @@
               "The program presented a different certificate. Nothing was sent and the key is free. Confirm it on the device before retrying.",
               "The program refused the device's sign-in before anything was sent. Renew access on the device and retry.",
               "Two computers connected with the same device identity.",
-              "the write did not read back as expected and was rolled back; the action is paused",
+              "A write did not read back as expected. The action is paused.",
               "The program changed and the action no longer fits it.",
               "The program is installed but stopped."
             ]
@@ -3383,7 +3383,7 @@
                       "x-enum-descriptions": [
                         "The program presented a different certificate. Nothing was sent and the key is free. Confirm it on the device before retrying.",
                         "The program refused the device's sign-in before anything was sent. Renew access on the device and retry.",
-                        "the write did not read back as expected and was rolled back; the action is paused",
+                        "A write did not read back as expected. The action is paused.",
                         "The program changed and the action no longer fits it."
                       ]
                     },
