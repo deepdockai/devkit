@@ -2930,8 +2930,8 @@
                               "The device's Deepdock client is too old for this call. Wait for it to update.",
                               "the device has not reported its client yet; retry after the Retry-After seconds",
                               "internal error; requestId names the request for support",
-                              "the customer's system is stopped or missing on this device",
-                              "Deepdock has yet to approve this program version. Nothing ran and the key is free. Wait for approval."
+                              "the program is stopped, or was not found where this device expects it on its PC. Start it if stopped. If it is missing, install it there or pair the Deepdock client on the PC where it runs",
+                              "the program version is outside the range approved for this action, the device could not read it, or the program uses a data layout this action has not been verified for. Nothing was written"
                             ]
                           }
                         },
