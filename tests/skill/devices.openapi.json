@@ -8,12 +8,14 @@
     "/v1/devices": {
       "get": {
         "operationId": "listDevices",
-        "summary": "The organisation's paired devices, most recently paired first, one page at a time",
+        "summary": "List devices",
+        "description": "List paired devices in the organisation, most recently paired first.",
         "parameters": [
           {
             "name": "limit",
             "in": "query",
             "required": false,
+            "description": "The maximum number of items on this page.",
             "schema": {
               "type": "integer",
               "minimum": 1,
@@ -51,12 +53,48 @@
                       "type": ["string", "null"]
                     }
                   }
+                },
+                "example": {
+                  "data": [
+                    {
+                      "id": "c0d892bc-0cd4-467c-8a77-1aa77efe2179",
+                      "label": "Back Office PC",
+                      "hostname": "BACKOFFICE-02",
+                      "os": "Windows 11",
+                      "clientVersion": "1.4.2",
+                      "status": "connected",
+                      "lastSeenAt": "2026-12-10T09:18:00.000Z",
+                      "lastKnownAt": null,
+                      "pairedAt": "2026-12-07T15:40:00.000Z",
+                      "outdated": false,
+                      "systems": [
+                        {
+                          "system": "example-system",
+                          "version": "4.8.2",
+                          "versionIssue": null,
+                          "status": "running",
+                          "access": "ok",
+                          "accessLastCheckedAt": null,
+                          "lockedActions": [],
+                          "actions": [
+                            {
+                              "action": "getShipment",
+                              "available": true,
+                              "reason": null
+                            }
+                          ],
+                          "reportedAt": "2026-12-10T09:18:00.000Z"
+                        }
+                      ]
+                    }
+                  ],
+                  "nextCursor": null
                 }
               }
             }
           },
           "400": {
-            "description": "Malformed request: a query parameter is given more than once (invalid_request)\n\n- invalid_request: the path, the query or the body is malformed: the body is not a JSON object, or the body names a key more than once, or a value is in the URL (inputs go in the JSON body); also the code of a 405, an action called with another method than its own",
+            "description": "Malformed request: a query parameter is given more than once (invalid_request)\n\n- invalid_request: Deepdock could not read the path, query or body.",
             "x-error-codes": ["invalid_request"],
             "content": {
               "application/json": {
@@ -74,7 +112,7 @@
                             "code": {
                               "enum": ["invalid_request"],
                               "x-enum-descriptions": [
-                                "the path, the query or the body is malformed: the body is not a JSON object, or the body names a key more than once, or a value is in the URL (inputs go in the JSON body); also the code of a 405, an action called with another method than its own"
+                                "Deepdock could not read the path, query or body."
                               ]
                             }
                           }
@@ -156,7 +194,7 @@
             }
           },
           "422": {
-            "description": "Page window refused: limit is not a whole number from 1 to 500, or cursor is not valid (invalid_input)\n\n- invalid_input: an input is not its declared type or is outside its declared length, bounds or list, a required input is left out, a name is not an input of the action, or the page window is invalid; `error.fields` lists every input the cloud found, and the device names the inputs it refuses in `error.fields`. A refusal without `fields` carries only a message. A refusal the action itself declares may carry only a message, without `fields`",
+            "description": "Page window refused: limit is not a whole number from 1 to 500, or cursor is not valid (invalid_input)\n\n- invalid_input: Deepdock or the device refused an input and may name it in `error.fields`. Nothing was written.",
             "x-error-codes": ["invalid_input"],
             "content": {
               "application/json": {
@@ -174,7 +212,7 @@
                             "code": {
                               "enum": ["invalid_input"],
                               "x-enum-descriptions": [
-                                "an input is not its declared type or is outside its declared length, bounds or list, a required input is left out, a name is not an input of the action, or the page window is invalid; `error.fields` lists every input the cloud found, and the device names the inputs it refuses in `error.fields`. A refusal without `fields` carries only a message. A refusal the action itself declares may carry only a message, without `fields`"
+                                "Deepdock or the device refused an input and may name it in `error.fields`. Nothing was written."
                               ]
                             }
                           }
@@ -187,7 +225,7 @@
             }
           },
           "429": {
-            "description": "Too many requests (rate_limited)\n\n- rate_limited: too many calls with this key in the last minute, or too many failed pairing attempts; wait for Retry-After seconds (retryAfterSeconds in the body) when the answer carries them, otherwise a minute, and retry",
+            "description": "Too many requests (rate_limited)\n\n- rate_limited: Too many calls or pairing attempts. Wait for Retry-After or retryAfterSeconds, or a minute if neither is given.",
             "x-error-codes": ["rate_limited"],
             "content": {
               "application/json": {
@@ -205,7 +243,7 @@
                             "code": {
                               "enum": ["rate_limited"],
                               "x-enum-descriptions": [
-                                "too many calls with this key in the last minute, or too many failed pairing attempts; wait for Retry-After seconds (retryAfterSeconds in the body) when the answer carries them, otherwise a minute, and retry"
+                                "Too many calls or pairing attempts. Wait for Retry-After or retryAfterSeconds, or a minute if neither is given."
                               ]
                             }
                           }
@@ -249,7 +287,7 @@
             }
           },
           "503": {
-            "description": "Cannot take the call now (temporarily_unavailable)\n\n- temporarily_unavailable: the key, the device or our database could not be checked because of an outage on our side; retry after the Retry-After seconds",
+            "description": "Cannot take the call now (temporarily_unavailable)\n\n- temporarily_unavailable: Deepdock is experiencing a short outage. Retry after Retry-After.",
             "x-error-codes": ["temporarily_unavailable"],
             "content": {
               "application/json": {
@@ -267,7 +305,7 @@
                             "code": {
                               "enum": ["temporarily_unavailable"],
                               "x-enum-descriptions": [
-                                "the key, the device or our database could not be checked because of an outage on our side; retry after the Retry-After seconds"
+                                "Deepdock is experiencing a short outage. Retry after Retry-After."
                               ]
                             }
                           }
@@ -283,13 +321,18 @@
       },
       "post": {
         "operationId": "pairDevice",
-        "summary": "Pair a device by the code its screen shows",
+        "summary": "Pair a device",
+        "description": "Pair a device to the organisation using the code shown on its screen.",
         "requestBody": {
           "required": true,
           "content": {
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/PairRequest"
+              },
+              "example": {
+                "code": "K7P9WX",
+                "label": "Back Office PC"
               }
             }
           }
@@ -307,12 +350,27 @@
                       "$ref": "#/components/schemas/PartnerDevice"
                     }
                   }
+                },
+                "example": {
+                  "data": {
+                    "id": "c0d892bc-0cd4-467c-8a77-1aa77efe2179",
+                    "label": "Back Office PC",
+                    "hostname": "BACKOFFICE-02",
+                    "os": "Windows 11",
+                    "clientVersion": "1.4.2",
+                    "status": "syncing",
+                    "lastSeenAt": "2026-12-10T09:18:00.000Z",
+                    "lastKnownAt": null,
+                    "pairedAt": "2026-12-10T09:18:00.000Z",
+                    "outdated": false,
+                    "systems": []
+                  }
                 }
               }
             }
           },
           "400": {
-            "description": "Malformed request: the body is not { code, label? }, names a key twice, or the code is malformed (invalid_request)\n\n- invalid_request: the path, the query or the body is malformed: the body is not a JSON object, or the body names a key more than once, or a value is in the URL (inputs go in the JSON body); also the code of a 405, an action called with another method than its own",
+            "description": "Malformed request: the body is not { code, label? }, names a key twice, or the code is malformed (invalid_request)\n\n- invalid_request: Deepdock could not read the path, query or body.",
             "x-error-codes": ["invalid_request"],
             "content": {
               "application/json": {
@@ -330,7 +388,7 @@
                             "code": {
                               "enum": ["invalid_request"],
                               "x-enum-descriptions": [
-                                "the path, the query or the body is malformed: the body is not a JSON object, or the body names a key more than once, or a value is in the URL (inputs go in the JSON body); also the code of a 405, an action called with another method than its own"
+                                "Deepdock could not read the path, query or body."
                               ]
                             }
                           }
@@ -444,7 +502,7 @@
             }
           },
           "408": {
-            "description": "Request body read timed out (body_timeout)\n\n- body_timeout: Deepdock did not receive the request body in time, or did not receive the input part and file headers of a multipart upload in time. No action ran. Send the request again, using the same Idempotency-Key for a write",
+            "description": "Request body read timed out (body_timeout)\n\n- body_timeout: The request body or opening upload parts arrived too late. No action ran. Retry a write with the same Idempotency-Key.",
             "x-error-codes": ["body_timeout"],
             "content": {
               "application/json": {
@@ -462,7 +520,7 @@
                             "code": {
                               "enum": ["body_timeout"],
                               "x-enum-descriptions": [
-                                "Deepdock did not receive the request body in time, or did not receive the input part and file headers of a multipart upload in time. No action ran. Send the request again, using the same Idempotency-Key for a write"
+                                "The request body or opening upload parts arrived too late. No action ran. Retry a write with the same Idempotency-Key."
                               ]
                             }
                           }
@@ -475,7 +533,7 @@
             }
           },
           "409": {
-            "description": "The device runs another partner's client, or its client is too old for a system of your organisation (other_partner_build, device_update_required)\n\n- other_partner_build: the device runs another partner's client; install your own build on it\n- device_update_required: the device's Deepdock client is too old for a system of your organisation (error.reason is `lacks`), or has not reported its client yet (`unreported`, retry in a minute); update the client on the device",
+            "description": "The device runs another partner's client, or its client is too old for a system of your organisation (other_partner_build, device_update_required)\n\n- other_partner_build: the device runs another partner's client; install your own build on it\n- device_update_required: The device’s client is too old or has yet to report. Keep existing handlers for compatibility.",
             "x-error-codes": ["other_partner_build", "device_update_required"],
             "content": {
               "application/json": {
@@ -494,7 +552,7 @@
                               "enum": ["other_partner_build", "device_update_required"],
                               "x-enum-descriptions": [
                                 "the device runs another partner's client; install your own build on it",
-                                "the device's Deepdock client is too old for a system of your organisation (error.reason is `lacks`), or has not reported its client yet (`unreported`, retry in a minute); update the client on the device"
+                                "The device’s client is too old or has yet to report. Keep existing handlers for compatibility."
                               ]
                             }
                           }
@@ -538,7 +596,7 @@
             }
           },
           "429": {
-            "description": "Too many requests (rate_limited)\n\n- rate_limited: too many calls with this key in the last minute, or too many failed pairing attempts; wait for Retry-After seconds (retryAfterSeconds in the body) when the answer carries them, otherwise a minute, and retry",
+            "description": "Too many requests (rate_limited)\n\n- rate_limited: Too many calls or pairing attempts. Wait for Retry-After or retryAfterSeconds, or a minute if neither is given.",
             "x-error-codes": ["rate_limited"],
             "content": {
               "application/json": {
@@ -556,7 +614,7 @@
                             "code": {
                               "enum": ["rate_limited"],
                               "x-enum-descriptions": [
-                                "too many calls with this key in the last minute, or too many failed pairing attempts; wait for Retry-After seconds (retryAfterSeconds in the body) when the answer carries them, otherwise a minute, and retry"
+                                "Too many calls or pairing attempts. Wait for Retry-After or retryAfterSeconds, or a minute if neither is given."
                               ]
                             }
                           }
@@ -600,7 +658,7 @@
             }
           },
           "503": {
-            "description": "Cannot take the call now (temporarily_unavailable)\n\n- temporarily_unavailable: the key, the device or our database could not be checked because of an outage on our side; retry after the Retry-After seconds",
+            "description": "Cannot take the call now (temporarily_unavailable)\n\n- temporarily_unavailable: Deepdock is experiencing a short outage. Retry after Retry-After.",
             "x-error-codes": ["temporarily_unavailable"],
             "content": {
               "application/json": {
@@ -618,7 +676,7 @@
                             "code": {
                               "enum": ["temporarily_unavailable"],
                               "x-enum-descriptions": [
-                                "the key, the device or our database could not be checked because of an outage on our side; retry after the Retry-After seconds"
+                                "Deepdock is experiencing a short outage. Retry after Retry-After."
                               ]
                             }
                           }
@@ -636,12 +694,15 @@
     "/v1/devices/{deviceId}": {
       "get": {
         "operationId": "getDevice",
-        "summary": "One paired device",
+        "summary": "Get a device",
+        "description": "Read one paired device and its last known systems and action availability.",
         "parameters": [
           {
             "name": "deviceId",
             "in": "path",
             "required": true,
+            "description": "The UUID of a paired device.",
+            "example": "c0d892bc-0cd4-467c-8a77-1aa77efe2179",
             "schema": {
               "type": "string",
               "format": "uuid"
@@ -661,12 +722,45 @@
                       "$ref": "#/components/schemas/PartnerDevice"
                     }
                   }
+                },
+                "example": {
+                  "data": {
+                    "id": "c0d892bc-0cd4-467c-8a77-1aa77efe2179",
+                    "label": "Back Office PC",
+                    "hostname": "BACKOFFICE-02",
+                    "os": "Windows 11",
+                    "clientVersion": "1.4.2",
+                    "status": "connected",
+                    "lastSeenAt": "2026-12-10T09:18:00.000Z",
+                    "lastKnownAt": null,
+                    "pairedAt": "2026-12-07T15:40:00.000Z",
+                    "outdated": false,
+                    "systems": [
+                      {
+                        "system": "example-system",
+                        "version": "4.8.2",
+                        "versionIssue": null,
+                        "status": "running",
+                        "access": "ok",
+                        "accessLastCheckedAt": null,
+                        "lockedActions": [],
+                        "actions": [
+                          {
+                            "action": "getShipment",
+                            "available": true,
+                            "reason": null
+                          }
+                        ],
+                        "reportedAt": "2026-12-10T09:18:00.000Z"
+                      }
+                    ]
+                  }
                 }
               }
             }
           },
           "400": {
-            "description": "Malformed request: deviceId is not a UUID (invalid_request)\n\n- invalid_request: the path, the query or the body is malformed: the body is not a JSON object, or the body names a key more than once, or a value is in the URL (inputs go in the JSON body); also the code of a 405, an action called with another method than its own",
+            "description": "Malformed request: deviceId is not a UUID (invalid_request)\n\n- invalid_request: Deepdock could not read the path, query or body.",
             "x-error-codes": ["invalid_request"],
             "content": {
               "application/json": {
@@ -684,7 +778,7 @@
                             "code": {
                               "enum": ["invalid_request"],
                               "x-enum-descriptions": [
-                                "the path, the query or the body is malformed: the body is not a JSON object, or the body names a key more than once, or a value is in the URL (inputs go in the JSON body); also the code of a 405, an action called with another method than its own"
+                                "Deepdock could not read the path, query or body."
                               ]
                             }
                           }
@@ -795,7 +889,7 @@
             }
           },
           "429": {
-            "description": "Too many requests (rate_limited)\n\n- rate_limited: too many calls with this key in the last minute, or too many failed pairing attempts; wait for Retry-After seconds (retryAfterSeconds in the body) when the answer carries them, otherwise a minute, and retry",
+            "description": "Too many requests (rate_limited)\n\n- rate_limited: Too many calls or pairing attempts. Wait for Retry-After or retryAfterSeconds, or a minute if neither is given.",
             "x-error-codes": ["rate_limited"],
             "content": {
               "application/json": {
@@ -813,7 +907,7 @@
                             "code": {
                               "enum": ["rate_limited"],
                               "x-enum-descriptions": [
-                                "too many calls with this key in the last minute, or too many failed pairing attempts; wait for Retry-After seconds (retryAfterSeconds in the body) when the answer carries them, otherwise a minute, and retry"
+                                "Too many calls or pairing attempts. Wait for Retry-After or retryAfterSeconds, or a minute if neither is given."
                               ]
                             }
                           }
@@ -857,7 +951,7 @@
             }
           },
           "503": {
-            "description": "Cannot take the call now (temporarily_unavailable)\n\n- temporarily_unavailable: the key, the device or our database could not be checked because of an outage on our side; retry after the Retry-After seconds",
+            "description": "Cannot take the call now (temporarily_unavailable)\n\n- temporarily_unavailable: Deepdock is experiencing a short outage. Retry after Retry-After.",
             "x-error-codes": ["temporarily_unavailable"],
             "content": {
               "application/json": {
@@ -875,7 +969,7 @@
                             "code": {
                               "enum": ["temporarily_unavailable"],
                               "x-enum-descriptions": [
-                                "the key, the device or our database could not be checked because of an outage on our side; retry after the Retry-After seconds"
+                                "Deepdock is experiencing a short outage. Retry after Retry-After."
                               ]
                             }
                           }
@@ -891,12 +985,15 @@
       },
       "delete": {
         "operationId": "releaseDevice",
-        "summary": "Release a device from the organisation",
+        "summary": "Release a device",
+        "description": "Release a paired device from the organisation so it can be paired again.",
         "parameters": [
           {
             "name": "deviceId",
             "in": "path",
             "required": true,
+            "description": "The UUID of a paired device.",
+            "example": "c0d892bc-0cd4-467c-8a77-1aa77efe2179",
             "schema": {
               "type": "string",
               "format": "uuid"
@@ -916,12 +1013,18 @@
                       "$ref": "#/components/schemas/ReleasedDevice"
                     }
                   }
+                },
+                "example": {
+                  "data": {
+                    "id": "c0d892bc-0cd4-467c-8a77-1aa77efe2179",
+                    "released": true
+                  }
                 }
               }
             }
           },
           "400": {
-            "description": "Malformed request: deviceId is not a UUID (invalid_request)\n\n- invalid_request: the path, the query or the body is malformed: the body is not a JSON object, or the body names a key more than once, or a value is in the URL (inputs go in the JSON body); also the code of a 405, an action called with another method than its own",
+            "description": "Malformed request: deviceId is not a UUID (invalid_request)\n\n- invalid_request: Deepdock could not read the path, query or body.",
             "x-error-codes": ["invalid_request"],
             "content": {
               "application/json": {
@@ -939,7 +1042,7 @@
                             "code": {
                               "enum": ["invalid_request"],
                               "x-enum-descriptions": [
-                                "the path, the query or the body is malformed: the body is not a JSON object, or the body names a key more than once, or a value is in the URL (inputs go in the JSON body); also the code of a 405, an action called with another method than its own"
+                                "Deepdock could not read the path, query or body."
                               ]
                             }
                           }
@@ -1050,7 +1153,7 @@
             }
           },
           "429": {
-            "description": "Too many requests (rate_limited)\n\n- rate_limited: too many calls with this key in the last minute, or too many failed pairing attempts; wait for Retry-After seconds (retryAfterSeconds in the body) when the answer carries them, otherwise a minute, and retry",
+            "description": "Too many requests (rate_limited)\n\n- rate_limited: Too many calls or pairing attempts. Wait for Retry-After or retryAfterSeconds, or a minute if neither is given.",
             "x-error-codes": ["rate_limited"],
             "content": {
               "application/json": {
@@ -1068,7 +1171,7 @@
                             "code": {
                               "enum": ["rate_limited"],
                               "x-enum-descriptions": [
-                                "too many calls with this key in the last minute, or too many failed pairing attempts; wait for Retry-After seconds (retryAfterSeconds in the body) when the answer carries them, otherwise a minute, and retry"
+                                "Too many calls or pairing attempts. Wait for Retry-After or retryAfterSeconds, or a minute if neither is given."
                               ]
                             }
                           }
@@ -1112,7 +1215,7 @@
             }
           },
           "503": {
-            "description": "Cannot take the call now (temporarily_unavailable)\n\n- temporarily_unavailable: the key, the device or our database could not be checked because of an outage on our side; retry after the Retry-After seconds",
+            "description": "Cannot take the call now (temporarily_unavailable)\n\n- temporarily_unavailable: Deepdock is experiencing a short outage. Retry after Retry-After.",
             "x-error-codes": ["temporarily_unavailable"],
             "content": {
               "application/json": {
@@ -1130,7 +1233,7 @@
                             "code": {
                               "enum": ["temporarily_unavailable"],
                               "x-enum-descriptions": [
-                                "the key, the device or our database could not be checked because of an outage on our side; retry after the Retry-After seconds"
+                                "Deepdock is experiencing a short outage. Retry after Retry-After."
                               ]
                             }
                           }
@@ -1148,12 +1251,14 @@
     "/v1/incidents": {
       "get": {
         "operationId": "listIncidents",
-        "summary": "Incidents on the organisation's devices that are open or closed within 30 days, newest opening first, one page at a time",
+        "summary": "List incidents",
+        "description": "List open incidents and incidents closed in the last 30 days, newest opening first.",
         "parameters": [
           {
             "name": "limit",
             "in": "query",
             "required": false,
+            "description": "The maximum number of items on this page.",
             "schema": {
               "type": "integer",
               "minimum": 1,
@@ -1191,12 +1296,35 @@
                       "type": ["string", "null"]
                     }
                   }
+                },
+                "example": {
+                  "data": [
+                    {
+                      "id": "ad596e15-d306-4dd1-9ab4-7dde64d825d6",
+                      "system": "example-system",
+                      "programVersion": "4.8.2",
+                      "action": null,
+                      "reason": "system_stopped",
+                      "openedAt": "2026-12-08T07:25:00.000Z",
+                      "closedAt": "2026-12-08T07:40:00.000Z",
+                      "devices": [
+                        {
+                          "deviceId": "c0d892bc-0cd4-467c-8a77-1aa77efe2179",
+                          "pausedAt": "2026-12-08T07:25:00.000Z",
+                          "resumedAt": "2026-12-08T07:40:00.000Z",
+                          "resumeRequestedAt": null,
+                          "inactiveAt": null
+                        }
+                      ]
+                    }
+                  ],
+                  "nextCursor": null
                 }
               }
             }
           },
           "400": {
-            "description": "Malformed request: a query parameter is given more than once (invalid_request)\n\n- invalid_request: the path, the query or the body is malformed: the body is not a JSON object, or the body names a key more than once, or a value is in the URL (inputs go in the JSON body); also the code of a 405, an action called with another method than its own",
+            "description": "Malformed request: a query parameter is given more than once (invalid_request)\n\n- invalid_request: Deepdock could not read the path, query or body.",
             "x-error-codes": ["invalid_request"],
             "content": {
               "application/json": {
@@ -1214,7 +1342,7 @@
                             "code": {
                               "enum": ["invalid_request"],
                               "x-enum-descriptions": [
-                                "the path, the query or the body is malformed: the body is not a JSON object, or the body names a key more than once, or a value is in the URL (inputs go in the JSON body); also the code of a 405, an action called with another method than its own"
+                                "Deepdock could not read the path, query or body."
                               ]
                             }
                           }
@@ -1296,7 +1424,7 @@
             }
           },
           "422": {
-            "description": "Page window refused: limit is not a whole number from 1 to 500, or cursor is not valid (invalid_input)\n\n- invalid_input: an input is not its declared type or is outside its declared length, bounds or list, a required input is left out, a name is not an input of the action, or the page window is invalid; `error.fields` lists every input the cloud found, and the device names the inputs it refuses in `error.fields`. A refusal without `fields` carries only a message. A refusal the action itself declares may carry only a message, without `fields`",
+            "description": "Page window refused: limit is not a whole number from 1 to 500, or cursor is not valid (invalid_input)\n\n- invalid_input: Deepdock or the device refused an input and may name it in `error.fields`. Nothing was written.",
             "x-error-codes": ["invalid_input"],
             "content": {
               "application/json": {
@@ -1314,7 +1442,7 @@
                             "code": {
                               "enum": ["invalid_input"],
                               "x-enum-descriptions": [
-                                "an input is not its declared type or is outside its declared length, bounds or list, a required input is left out, a name is not an input of the action, or the page window is invalid; `error.fields` lists every input the cloud found, and the device names the inputs it refuses in `error.fields`. A refusal without `fields` carries only a message. A refusal the action itself declares may carry only a message, without `fields`"
+                                "Deepdock or the device refused an input and may name it in `error.fields`. Nothing was written."
                               ]
                             }
                           }
@@ -1327,7 +1455,7 @@
             }
           },
           "429": {
-            "description": "Too many requests (rate_limited)\n\n- rate_limited: too many calls with this key in the last minute, or too many failed pairing attempts; wait for Retry-After seconds (retryAfterSeconds in the body) when the answer carries them, otherwise a minute, and retry",
+            "description": "Too many requests (rate_limited)\n\n- rate_limited: Too many calls or pairing attempts. Wait for Retry-After or retryAfterSeconds, or a minute if neither is given.",
             "x-error-codes": ["rate_limited"],
             "content": {
               "application/json": {
@@ -1345,7 +1473,7 @@
                             "code": {
                               "enum": ["rate_limited"],
                               "x-enum-descriptions": [
-                                "too many calls with this key in the last minute, or too many failed pairing attempts; wait for Retry-After seconds (retryAfterSeconds in the body) when the answer carries them, otherwise a minute, and retry"
+                                "Too many calls or pairing attempts. Wait for Retry-After or retryAfterSeconds, or a minute if neither is given."
                               ]
                             }
                           }
@@ -1389,7 +1517,7 @@
             }
           },
           "503": {
-            "description": "Cannot take the call now (temporarily_unavailable)\n\n- temporarily_unavailable: the key, the device or our database could not be checked because of an outage on our side; retry after the Retry-After seconds",
+            "description": "Cannot take the call now (temporarily_unavailable)\n\n- temporarily_unavailable: Deepdock is experiencing a short outage. Retry after Retry-After.",
             "x-error-codes": ["temporarily_unavailable"],
             "content": {
               "application/json": {
@@ -1407,7 +1535,7 @@
                             "code": {
                               "enum": ["temporarily_unavailable"],
                               "x-enum-descriptions": [
-                                "the key, the device or our database could not be checked because of an outage on our side; retry after the Retry-After seconds"
+                                "Deepdock is experiencing a short outage. Retry after Retry-After."
                               ]
                             }
                           }
@@ -1425,16 +1553,19 @@
     "/v1/systems/{system}/openapi.json": {
       "get": {
         "operationId": "getSystemOpenApi",
-        "summary": "A system's OpenAPI document: the actions assigned to the key, and the device paths",
+        "summary": "Get a system’s OpenAPI document",
+        "description": "Download the OpenAPI document for the actions assigned to your key and the shared device endpoints.",
         "parameters": [
           {
             "name": "system",
             "in": "path",
             "required": true,
+            "description": "The system identifier used in API paths.",
             "schema": {
               "type": "string",
               "pattern": "^[a-z][a-z0-9-]{1,48}$"
-            }
+            },
+            "example": "example-system"
           }
         ],
         "responses": {
@@ -1556,7 +1687,7 @@
             }
           },
           "429": {
-            "description": "Too many requests (rate_limited)\n\n- rate_limited: too many calls with this key in the last minute, or too many failed pairing attempts; wait for Retry-After seconds (retryAfterSeconds in the body) when the answer carries them, otherwise a minute, and retry",
+            "description": "Too many requests (rate_limited)\n\n- rate_limited: Too many calls or pairing attempts. Wait for Retry-After or retryAfterSeconds, or a minute if neither is given.",
             "x-error-codes": ["rate_limited"],
             "content": {
               "application/json": {
@@ -1574,7 +1705,7 @@
                             "code": {
                               "enum": ["rate_limited"],
                               "x-enum-descriptions": [
-                                "too many calls with this key in the last minute, or too many failed pairing attempts; wait for Retry-After seconds (retryAfterSeconds in the body) when the answer carries them, otherwise a minute, and retry"
+                                "Too many calls or pairing attempts. Wait for Retry-After or retryAfterSeconds, or a minute if neither is given."
                               ]
                             }
                           }
@@ -1618,7 +1749,7 @@
             }
           },
           "503": {
-            "description": "Cannot take the call now (temporarily_unavailable)\n\n- temporarily_unavailable: the key, the device or our database could not be checked because of an outage on our side; retry after the Retry-After seconds",
+            "description": "Cannot take the call now (temporarily_unavailable)\n\n- temporarily_unavailable: Deepdock is experiencing a short outage. Retry after Retry-After.",
             "x-error-codes": ["temporarily_unavailable"],
             "content": {
               "application/json": {
@@ -1636,7 +1767,7 @@
                             "code": {
                               "enum": ["temporarily_unavailable"],
                               "x-enum-descriptions": [
-                                "the key, the device or our database could not be checked because of an outage on our side; retry after the Retry-After seconds"
+                                "Deepdock is experiencing a short outage. Retry after Retry-After."
                               ]
                             }
                           }
@@ -1654,12 +1785,15 @@
     "/v1/devices/{deviceId}/systems/{system}/actions": {
       "get": {
         "operationId": "listDeviceSystemActions",
-        "summary": "The actions of a system on a device, with each one's input and output schemas",
+        "summary": "List a system’s actions",
+        "description": "List the actions for a system on a device, with input and output schemas for each action.",
         "parameters": [
           {
             "name": "deviceId",
             "in": "path",
             "required": true,
+            "description": "The UUID of a paired device.",
+            "example": "c0d892bc-0cd4-467c-8a77-1aa77efe2179",
             "schema": {
               "type": "string",
               "format": "uuid"
@@ -1669,10 +1803,12 @@
             "name": "system",
             "in": "path",
             "required": true,
+            "description": "The system identifier used in API paths.",
             "schema": {
               "type": "string",
               "pattern": "^[a-z][a-z0-9-]{1,48}$"
-            }
+            },
+            "example": "example-system"
           }
         ],
         "responses": {
@@ -1695,12 +1831,54 @@
                       "type": ["string", "null"]
                     }
                   }
+                },
+                "example": {
+                  "data": [
+                    {
+                      "name": "getShipment",
+                      "operation": "read",
+                      "method": "POST",
+                      "description": "Get a shipment by shipment number.",
+                      "input": {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "properties": {
+                          "shipmentNumber": {
+                            "type": "string"
+                          }
+                        },
+                        "required": ["shipmentNumber"]
+                      },
+                      "output": {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "properties": {
+                          "shipmentNumber": {
+                            "type": "string"
+                          }
+                        },
+                        "required": ["shipmentNumber"]
+                      },
+                      "nextCursor": false,
+                      "answered": {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "properties": {
+                          "shipmentNumber": {
+                            "type": "string"
+                          }
+                        },
+                        "required": ["shipmentNumber"]
+                      }
+                    }
+                  ],
+                  "nextCursor": null
                 }
               }
             }
           },
           "400": {
-            "description": "Malformed request: deviceId is not a UUID (invalid_request)\n\n- invalid_request: the path, the query or the body is malformed: the body is not a JSON object, or the body names a key more than once, or a value is in the URL (inputs go in the JSON body); also the code of a 405, an action called with another method than its own",
+            "description": "Malformed request: deviceId is not a UUID (invalid_request)\n\n- invalid_request: Deepdock could not read the path, query or body.",
             "x-error-codes": ["invalid_request"],
             "content": {
               "application/json": {
@@ -1718,7 +1896,7 @@
                             "code": {
                               "enum": ["invalid_request"],
                               "x-enum-descriptions": [
-                                "the path, the query or the body is malformed: the body is not a JSON object, or the body names a key more than once, or a value is in the URL (inputs go in the JSON body); also the code of a 405, an action called with another method than its own"
+                                "Deepdock could not read the path, query or body."
                               ]
                             }
                           }
@@ -1800,7 +1978,7 @@
             }
           },
           "404": {
-            "description": "Device not found (device_not_found, action_not_found, system_not_on_device)\n\n- device_not_found: no device of this key has that id\n- action_not_found: the device has no such action, or none of the system's actions is assigned to the key\n- system_not_on_device: the system is unavailable on this device. `systems` lists only systems you have enabled that the device reported or that have actions assigned to you",
+            "description": "Device not found (device_not_found, action_not_found, system_not_on_device)\n\n- device_not_found: no device of this key has that id\n- action_not_found: the device has no such action, or none of the system's actions is assigned to the key\n- system_not_on_device: The system is unavailable on this device. Check the system name against `error.systems`.",
             "x-error-codes": ["device_not_found", "action_not_found", "system_not_on_device"],
             "content": {
               "application/json": {
@@ -1824,7 +2002,7 @@
                               "x-enum-descriptions": [
                                 "no device of this key has that id",
                                 "the device has no such action, or none of the system's actions is assigned to the key",
-                                "the system is unavailable on this device. `systems` lists only systems you have enabled that the device reported or that have actions assigned to you"
+                                "The system is unavailable on this device. Check the system name against `error.systems`."
                               ]
                             }
                           }
@@ -1868,7 +2046,7 @@
             }
           },
           "429": {
-            "description": "Too many requests (rate_limited)\n\n- rate_limited: too many calls with this key in the last minute, or too many failed pairing attempts; wait for Retry-After seconds (retryAfterSeconds in the body) when the answer carries them, otherwise a minute, and retry",
+            "description": "Too many requests (rate_limited)\n\n- rate_limited: Too many calls or pairing attempts. Wait for Retry-After or retryAfterSeconds, or a minute if neither is given.",
             "x-error-codes": ["rate_limited"],
             "content": {
               "application/json": {
@@ -1886,7 +2064,7 @@
                             "code": {
                               "enum": ["rate_limited"],
                               "x-enum-descriptions": [
-                                "too many calls with this key in the last minute, or too many failed pairing attempts; wait for Retry-After seconds (retryAfterSeconds in the body) when the answer carries them, otherwise a minute, and retry"
+                                "Too many calls or pairing attempts. Wait for Retry-After or retryAfterSeconds, or a minute if neither is given."
                               ]
                             }
                           }
@@ -1930,7 +2108,7 @@
             }
           },
           "503": {
-            "description": "Cannot take the call now (temporarily_unavailable)\n\n- temporarily_unavailable: the key, the device or our database could not be checked because of an outage on our side; retry after the Retry-After seconds",
+            "description": "Cannot take the call now (temporarily_unavailable)\n\n- temporarily_unavailable: Deepdock is experiencing a short outage. Retry after Retry-After.",
             "x-error-codes": ["temporarily_unavailable"],
             "content": {
               "application/json": {
@@ -1948,7 +2126,7 @@
                             "code": {
                               "enum": ["temporarily_unavailable"],
                               "x-enum-descriptions": [
-                                "the key, the device or our database could not be checked because of an outage on our side; retry after the Retry-After seconds"
+                                "Deepdock is experiencing a short outage. Retry after Retry-After."
                               ]
                             }
                           }
@@ -1966,12 +2144,15 @@
     "/v1/devices/{deviceId}/systems": {
       "get": {
         "operationId": "listDeviceSystems",
-        "summary": "The systems a device runs and the state of each action: active, paused or blocked, with the reason",
+        "summary": "List a device’s systems",
+        "description": "Read the systems on a device and see which actions are active, paused or blocked.",
         "parameters": [
           {
             "name": "deviceId",
             "in": "path",
             "required": true,
+            "description": "The UUID of a paired device.",
+            "example": "c0d892bc-0cd4-467c-8a77-1aa77efe2179",
             "schema": {
               "type": "string",
               "format": "uuid"
@@ -1998,12 +2179,37 @@
                       "type": ["string", "null"]
                     }
                   }
+                },
+                "example": {
+                  "data": [
+                    {
+                      "system": "example-system",
+                      "label": "Example System",
+                      "version": "4.8.2",
+                      "status": "running",
+                      "connectors": [
+                        {
+                          "name": "shipping",
+                          "kind": "database"
+                        }
+                      ],
+                      "access": "ok",
+                      "accessLastCheckedAt": null,
+                      "actions": [
+                        {
+                          "action": "getShipment",
+                          "state": "active"
+                        }
+                      ]
+                    }
+                  ],
+                  "nextCursor": null
                 }
               }
             }
           },
           "400": {
-            "description": "Malformed request: deviceId is not a UUID (invalid_request)\n\n- invalid_request: the path, the query or the body is malformed: the body is not a JSON object, or the body names a key more than once, or a value is in the URL (inputs go in the JSON body); also the code of a 405, an action called with another method than its own",
+            "description": "Malformed request: deviceId is not a UUID (invalid_request)\n\n- invalid_request: Deepdock could not read the path, query or body.",
             "x-error-codes": ["invalid_request"],
             "content": {
               "application/json": {
@@ -2021,7 +2227,7 @@
                             "code": {
                               "enum": ["invalid_request"],
                               "x-enum-descriptions": [
-                                "the path, the query or the body is malformed: the body is not a JSON object, or the body names a key more than once, or a value is in the URL (inputs go in the JSON body); also the code of a 405, an action called with another method than its own"
+                                "Deepdock could not read the path, query or body."
                               ]
                             }
                           }
@@ -2132,7 +2338,7 @@
             }
           },
           "409": {
-            "description": "The device cannot take the call (device_outdated, device_learning_only, device_connected_twice)\n\n- device_outdated: the device runs a Deepdock client too old for this call; update the Deepdock client on the device (it updates itself when a newer version is released), then retry\n- device_learning_only: this PC runs the Deepdock client for learning only; install the Deepdock service on it to run actions, then retry\n- device_connected_twice: two PCs are connected with this device identity (a copied PC or VM snapshot); nothing was run, so the Idempotency-Key is free; a person shuts the copy down, and calls work again about five minutes after only one is connected",
+            "description": "The device cannot take the call (device_outdated, device_learning_only, device_connected_twice)\n\n- device_outdated: The device's Deepdock client is too old for this call. Wait for it to update.\n- device_learning_only: this PC runs the Deepdock client for learning only; install the Deepdock service on it to run actions, then retry\n- device_connected_twice: Two PCs share this device identity. Nothing ran and the key is free. Disconnect the copy and retry after about five minutes.",
             "x-error-codes": ["device_outdated", "device_learning_only", "device_connected_twice"],
             "content": {
               "application/json": {
@@ -2154,9 +2360,9 @@
                                 "device_connected_twice"
                               ],
                               "x-enum-descriptions": [
-                                "the device runs a Deepdock client too old for this call; update the Deepdock client on the device (it updates itself when a newer version is released), then retry",
+                                "The device's Deepdock client is too old for this call. Wait for it to update.",
                                 "this PC runs the Deepdock client for learning only; install the Deepdock service on it to run actions, then retry",
-                                "two PCs are connected with this device identity (a copied PC or VM snapshot); nothing was run, so the Idempotency-Key is free; a person shuts the copy down, and calls work again about five minutes after only one is connected"
+                                "Two PCs share this device identity. Nothing ran and the key is free. Disconnect the copy and retry after about five minutes."
                               ]
                             }
                           }
@@ -2169,7 +2375,7 @@
             }
           },
           "429": {
-            "description": "Too many requests (rate_limited)\n\n- rate_limited: too many calls with this key in the last minute, or too many failed pairing attempts; wait for Retry-After seconds (retryAfterSeconds in the body) when the answer carries them, otherwise a minute, and retry",
+            "description": "Too many requests (rate_limited)\n\n- rate_limited: Too many calls or pairing attempts. Wait for Retry-After or retryAfterSeconds, or a minute if neither is given.",
             "x-error-codes": ["rate_limited"],
             "content": {
               "application/json": {
@@ -2187,7 +2393,7 @@
                             "code": {
                               "enum": ["rate_limited"],
                               "x-enum-descriptions": [
-                                "too many calls with this key in the last minute, or too many failed pairing attempts; wait for Retry-After seconds (retryAfterSeconds in the body) when the answer carries them, otherwise a minute, and retry"
+                                "Too many calls or pairing attempts. Wait for Retry-After or retryAfterSeconds, or a minute if neither is given."
                               ]
                             }
                           }
@@ -2231,7 +2437,7 @@
             }
           },
           "502": {
-            "description": "The device sent an answer this API cannot read (device_answer_unreadable)\n\n- device_answer_unreadable: the device answered in a form this API cannot read; a retry does not help until the device's Deepdock client is updated; requestId names the request for support",
+            "description": "The device sent an answer this API cannot read (device_answer_unreadable)\n\n- device_answer_unreadable: Deepdock could not read the device's answer. Update the client and check the program before writing again.",
             "x-error-codes": ["device_answer_unreadable"],
             "content": {
               "application/json": {
@@ -2249,7 +2455,7 @@
                             "code": {
                               "enum": ["device_answer_unreadable"],
                               "x-enum-descriptions": [
-                                "the device answered in a form this API cannot read; a retry does not help until the device's Deepdock client is updated; requestId names the request for support"
+                                "Deepdock could not read the device's answer. Update the client and check the program before writing again."
                               ]
                             }
                           }
@@ -2262,7 +2468,7 @@
             }
           },
           "503": {
-            "description": "Device cannot take the call now (device_offline, temporarily_unavailable)\n\n- device_offline: the device is not connected, did not answer in time, is shutting down, or the call was cut off inside Deepdock; retry after the Retry-After seconds (a write with the same Idempotency-Key)\n- temporarily_unavailable: the key, the device or our database could not be checked because of an outage on our side; retry after the Retry-After seconds",
+            "description": "Device cannot take the call now (device_offline, temporarily_unavailable)\n\n- device_offline: The device went offline or stopped answering. Retry after Retry-After with the same Idempotency-Key for a write.\n- temporarily_unavailable: Deepdock is experiencing a short outage. Retry after Retry-After.",
             "x-error-codes": ["device_offline", "temporarily_unavailable"],
             "content": {
               "application/json": {
@@ -2280,8 +2486,8 @@
                             "code": {
                               "enum": ["device_offline", "temporarily_unavailable"],
                               "x-enum-descriptions": [
-                                "the device is not connected, did not answer in time, is shutting down, or the call was cut off inside Deepdock; retry after the Retry-After seconds (a write with the same Idempotency-Key)",
-                                "the key, the device or our database could not be checked because of an outage on our side; retry after the Retry-After seconds"
+                                "The device went offline or stopped answering. Retry after Retry-After with the same Idempotency-Key for a write.",
+                                "Deepdock is experiencing a short outage. Retry after Retry-After."
                               ]
                             }
                           }
@@ -2304,69 +2510,93 @@
         "properties": {
           "answered": {
             "type": "object",
-            "additionalProperties": {}
+            "additionalProperties": {},
+            "description": "JSON Schema for the success body."
           },
           "description": {
-            "type": "string"
+            "type": "string",
+            "description": "A description of what the action does."
           },
           "input": {
             "type": "object",
-            "additionalProperties": {}
+            "additionalProperties": {},
+            "description": "JSON Schema for the action inputs."
           },
           "method": {
-            "enum": ["DELETE", "PATCH", "POST"]
+            "enum": ["DELETE", "PATCH", "POST"],
+            "description": "The HTTP method used to call the action."
           },
           "name": {
-            "type": "string"
+            "type": "string",
+            "description": "The action name from the system’s action index."
           },
           "nextCursor": {
-            "type": "boolean"
+            "type": "boolean",
+            "description": "Whether the action returns a cursor for another page."
           },
           "operation": {
-            "enum": ["create", "delete", "read", "update"]
+            "enum": ["create", "delete", "read", "update"],
+            "description": "The kind of operation the action performs."
           },
           "output": {
             "type": "object",
-            "additionalProperties": {}
+            "additionalProperties": {},
+            "description": "JSON Schema for a result row."
           },
           "availability": {
-            "const": "blocked_pending_access"
+            "const": "blocked_pending_access",
+            "description": "Present when the device needs access approved again for this action.",
+            "x-enum-descriptions": ["The customer must approve access again on the device."]
           },
           "execution": {
             "type": "object",
             "properties": {
               "reason": {
-                "enum": ["device_outdated", "internal_error"]
+                "enum": ["device_outdated", "internal_error"],
+                "description": "Why execution stopped.",
+                "x-enum-descriptions": [
+                  "The device's Deepdock client is too old for this call. Wait for it to update.",
+                  "internal error; requestId names the request for support"
+                ]
               },
               "status": {
-                "const": "stopped"
+                "const": "stopped",
+                "description": "The execution state of the system.",
+                "x-enum-descriptions": ["The device cannot run any action of this system."]
               }
             },
-            "required": ["reason", "status"]
+            "required": ["reason", "status"],
+            "description": "A confirmed stop that affects all actions of this system, when present."
           },
           "file": {
-            "const": true
+            "const": true,
+            "description": "Present and true when the action reads a file as bytes."
           },
           "upload": {
             "type": "object",
             "properties": {
               "field": {
-                "type": "string"
+                "type": "string",
+                "description": "The multipart field name."
               },
               "maxBytes": {
-                "type": "integer"
+                "type": "integer",
+                "description": "The maximum allowed file size in bytes."
               },
               "mediaTypes": {
                 "type": "array",
                 "items": {
                   "type": "string"
-                }
+                },
+                "description": "The accepted media types, when restricted."
               },
               "optional": {
-                "const": true
+                "const": true,
+                "description": "Present and true if the file part can be omitted."
               }
             },
-            "required": ["field", "maxBytes"]
+            "required": ["field", "maxBytes"],
+            "description": "The multipart file part for an action that uploads a file."
           }
         },
         "required": [
@@ -2442,11 +2672,11 @@
                 "type": "string"
               },
               "requestId": {
-                "description": "On every error body: names the request's log event for support; not promised unique",
+                "description": "Reference for this request when contacting Deepdock.",
                 "type": "string"
               },
               "created": {
-                "description": "With applied_unverified or outcome_unknown on a system with no rollback: what the write created, as { chartId }, or null when the entry is not known. Absent otherwise",
+                "description": "Record created by an unverified write, or null if its ID is unknown.",
                 "type": ["object", "null"],
                 "properties": {
                   "chartId": {
@@ -2455,18 +2685,18 @@
                 }
               },
               "uncertain": {
-                "description": "With outcome_unknown: true when the write may or may not have landed. Resolve it by the Idempotency-Key you sent: the replay returns the stored outcome",
+                "description": "The write may have saved. Check its outcome with the original Idempotency-Key.",
                 "type": "boolean"
               },
               "systems": {
-                "description": "With system_not_on_device: only systems you have enabled that the device reported or that have actions assigned to you",
+                "description": "Systems available to your organisation on this device.",
                 "type": "array",
                 "items": {
                   "type": "string"
                 }
               },
               "fields": {
-                "description": "With an invalid_input that refuses an action call's input and can name it: the inputs that failed, sorted by name, at most 32. With a refusal the action declares, or not_found or too_many_rows, that a write raises for one element of a list input: that element, as list[index].field when the refusing step names an element field, else list[index], with a zero-based index. Absent when the refusal cannot name an input or an element. A message never holds the value",
+                "description": "Inputs or list elements that failed validation, up to 32.",
                 "type": "array",
                 "items": {
                   "type": "object",
@@ -2489,12 +2719,14 @@
         "type": "object",
         "properties": {
           "code": {
-            "type": "string"
+            "type": "string",
+            "description": "The six-character pairing code shown on the device."
           },
           "label": {
             "type": "string",
             "maxLength": 100,
-            "minLength": 1
+            "minLength": 1,
+            "description": "An optional display name for the paired device."
           }
         },
         "required": ["code"],
@@ -2511,10 +2743,12 @@
               {
                 "type": "null"
               }
-            ]
+            ],
+            "description": "The version of the Deepdock client on the device."
           },
           "hostname": {
-            "type": "string"
+            "type": "string",
+            "description": "The computer name reported by the device."
           },
           "id": {
             "anyOf": [
@@ -2535,7 +2769,7 @@
                 "format": "uuid"
               }
             ],
-            "description": "a UUID",
+            "description": "The device UUID used in API paths.",
             "format": "uuid"
           },
           "label": {
@@ -2546,7 +2780,8 @@
               {
                 "type": "null"
               }
-            ]
+            ],
+            "description": "The display name of the device."
           },
           "lastKnownAt": {
             "anyOf": [
@@ -2556,7 +2791,8 @@
               {
                 "type": "null"
               }
-            ]
+            ],
+            "description": "When the device last reported, or when it last made contact if it reported no system. Null while connected or syncing."
           },
           "lastSeenAt": {
             "anyOf": [
@@ -2566,13 +2802,16 @@
               {
                 "type": "null"
               }
-            ]
+            ],
+            "description": "When Deepdock last recorded a connection or message from the device, or null."
           },
           "os": {
-            "type": "string"
+            "type": "string",
+            "description": "The operating system reported by the device."
           },
           "outdated": {
-            "type": "boolean"
+            "type": "boolean",
+            "description": "Whether any assigned action needs a newer version of the Deepdock client."
           },
           "pairedAt": {
             "anyOf": [
@@ -2582,10 +2821,18 @@
               {
                 "type": "null"
               }
-            ]
+            ],
+            "description": "When the device was paired to the organisation, or null if unknown."
           },
           "status": {
-            "enum": ["connected", "inactive", "offline", "syncing"]
+            "enum": ["connected", "inactive", "offline", "syncing"],
+            "description": "The device’s connection and initial sync state.",
+            "x-enum-descriptions": [
+              "The device is connected to Deepdock.",
+              "The device has not connected for 7 days and becomes active when it reconnects.",
+              "The device is disconnected and was last seen within 7 days.",
+              "The device was paired recently and is waiting for its first complete report, for up to 90 seconds."
+            ]
           },
           "systems": {
             "type": "array",
@@ -2612,6 +2859,14 @@
                     {
                       "type": "null"
                     }
+                  ],
+                  "description": "Database access for the system. Null means no access standing is known.",
+                  "x-enum-descriptions": [
+                    "The device cannot use its database access: it is gone, refused, or does not reach the system's database. Setting up access again repairs it.",
+                    "The customer has yet to set up access or has removed it.",
+                    "The device has the database access its actions need.",
+                    "The customer must approve access again on the device.",
+                    "Access exists but the device lacks the password it needs."
                   ]
                 },
                 "accessLastCheckedAt": {
@@ -2622,7 +2877,8 @@
                     {
                       "type": "null"
                     }
-                  ]
+                  ],
+                  "description": "When the device last checked access, if its latest report could not check it. Null otherwise."
                 },
                 "actions": {
                   "type": "array",
@@ -2633,10 +2889,15 @@
                         "properties": {
                           "action": {
                             "type": "string",
-                            "pattern": "^[a-z][a-zA-Z0-9]{2,48}$"
+                            "pattern": "^[a-z][a-zA-Z0-9]{2,48}$",
+                            "description": "The action name from the system’s action index."
                           },
                           "available": {
-                            "const": false
+                            "const": false,
+                            "description": "Whether a fresh call would be admitted. Null means the verdict is unknown.",
+                            "x-enum-descriptions": [
+                              "A check refuses a call. See reason for its error code."
+                            ]
                           },
                           "reason": {
                             "enum": [
@@ -2654,6 +2915,23 @@
                               "internal_error",
                               "system_unavailable",
                               "version_not_covered"
+                            ],
+                            "description": "The refusal code for a fresh call, or null when there is no refusal.",
+                            "x-enum-descriptions": [
+                              "the database access is gone; the customer sets it up again in the Deepdock client, then retry",
+                              "the customer must set up the database access again in the Deepdock client, then retry",
+                              "the device is not set up for this action yet",
+                              "the action is paused on this device",
+                              "The program presented a different certificate. Nothing was sent and the key is free. Confirm it on the device before retrying.",
+                              "The program refused the device's sign-in before anything was sent. Renew access on the device and retry.",
+                              "Two PCs share this device identity. Nothing ran and the key is free. Disconnect the copy and retry after about five minutes.",
+                              "this PC runs the Deepdock client for learning only; install the Deepdock service on it to run actions, then retry",
+                              "The device went offline or stopped answering. Retry after Retry-After with the same Idempotency-Key for a write.",
+                              "The device's Deepdock client is too old for this call. Wait for it to update.",
+                              "the device has not reported its client yet; retry after the Retry-After seconds",
+                              "internal error; requestId names the request for support",
+                              "the program is stopped, or was not found where this device expects it on its PC. Start it if stopped. If it is missing, install it there or pair the Deepdock client on the PC where it runs",
+                              "the program version is outside the range approved for this action, the device could not read it, or the program uses a data layout this action has not been verified for. Nothing was written"
                             ]
                           }
                         },
@@ -2664,13 +2942,16 @@
                         "properties": {
                           "action": {
                             "type": "string",
-                            "pattern": "^[a-z][a-zA-Z0-9]{2,48}$"
+                            "pattern": "^[a-z][a-zA-Z0-9]{2,48}$",
+                            "description": "The action name from the system’s action index."
                           },
                           "available": {
-                            "type": "null"
+                            "type": "null",
+                            "description": "Whether a fresh call would be admitted. Null means the verdict is unknown."
                           },
                           "reason": {
-                            "type": "null"
+                            "type": "null",
+                            "description": "The refusal code for a fresh call, or null when there is no refusal."
                           }
                         },
                         "required": ["action", "available", "reason"]
@@ -2680,19 +2961,26 @@
                         "properties": {
                           "action": {
                             "type": "string",
-                            "pattern": "^[a-z][a-zA-Z0-9]{2,48}$"
+                            "pattern": "^[a-z][a-zA-Z0-9]{2,48}$",
+                            "description": "The action name from the system’s action index."
                           },
                           "available": {
-                            "const": true
+                            "const": true,
+                            "description": "Whether a fresh call would be admitted. Null means the verdict is unknown.",
+                            "x-enum-descriptions": [
+                              "No check refuses a call, and all checks could run."
+                            ]
                           },
                           "reason": {
-                            "type": "null"
+                            "type": "null",
+                            "description": "The refusal code for a fresh call, or null when there is no refusal."
                           }
                         },
                         "required": ["action", "available", "reason"]
                       }
                     ]
-                  }
+                  },
+                  "description": "Whether each action can be called at the time of this response."
                 },
                 "lockedActions": {
                   "anyOf": [
@@ -2706,16 +2994,27 @@
                     {
                       "type": "null"
                     }
-                  ]
+                  ],
+                  "description": "Actions that need access approved again. Null means there is no verdict for the current set of actions."
                 },
                 "reportedAt": {
-                  "type": "string"
+                  "type": "string",
+                  "description": "When the device reported this system’s state."
                 },
                 "status": {
-                  "enum": ["missing", "running", "stopped", "unknown", "vanished"]
+                  "enum": ["missing", "running", "stopped", "unknown", "vanished"],
+                  "description": "Whether the device found the program and saw it running.",
+                  "x-enum-descriptions": [
+                    "The device has never found the program.",
+                    "The program is running on the device.",
+                    "The program is stopped, or its database cannot be opened.",
+                    "The device could not check the program or skipped the check because execution is stopped.",
+                    "The device found the program before and cannot find it now."
+                  ]
                 },
                 "system": {
-                  "type": "string"
+                  "type": "string",
+                  "description": "The system identifier used in API paths."
                 },
                 "version": {
                   "anyOf": [
@@ -2725,7 +3024,8 @@
                     {
                       "type": "null"
                     }
-                  ]
+                  ],
+                  "description": "The reported program version, or null if unknown."
                 },
                 "versionIssue": {
                   "anyOf": [
@@ -2741,6 +3041,12 @@
                     {
                       "type": "null"
                     }
+                  ],
+                  "description": "Why the program version is missing, or null when the device did not give a reason.",
+                  "x-enum-descriptions": [
+                    "The device could not find the program file.",
+                    "The program is not installed on this device.",
+                    "The program file has no readable version."
                   ]
                 },
                 "blockedActions": {
@@ -2748,19 +3054,28 @@
                   "items": {
                     "type": "string",
                     "pattern": "^[a-z][a-zA-Z0-9]{2,48}$"
-                  }
+                  },
+                  "description": "Actions requiring a newer Deepdock client, when present."
                 },
                 "execution": {
                   "type": "object",
                   "properties": {
                     "reason": {
-                      "enum": ["device_outdated", "internal_error"]
+                      "enum": ["device_outdated", "internal_error"],
+                      "description": "Why execution stopped.",
+                      "x-enum-descriptions": [
+                        "The device's Deepdock client is too old for this call. Wait for it to update.",
+                        "internal error; requestId names the request for support"
+                      ]
                     },
                     "status": {
-                      "const": "stopped"
+                      "const": "stopped",
+                      "description": "The execution state of the system.",
+                      "x-enum-descriptions": ["The device cannot run any action of this system."]
                     }
                   },
-                  "required": ["reason", "status"]
+                  "required": ["reason", "status"],
+                  "description": "A confirmed stop that affects all actions of this system, when present."
                 }
               },
               "required": [
@@ -2774,10 +3089,12 @@
                 "version",
                 "versionIssue"
               ]
-            }
+            },
+            "description": "The systems from the device’s latest report. Empty while the device is syncing."
           },
           "updateAvailable": {
-            "type": "string"
+            "type": "string",
+            "description": "The client version available to this device when it differs from the installed version."
           }
         },
         "required": [
@@ -2805,7 +3122,8 @@
               {
                 "type": "null"
               }
-            ]
+            ],
+            "description": "The affected action, or null if the incident concerns the whole system."
           },
           "closedAt": {
             "anyOf": [
@@ -2815,7 +3133,8 @@
               {
                 "type": "null"
               }
-            ]
+            ],
+            "description": "When the incident closed, or null while it is open."
           },
           "devices": {
             "type": "array",
@@ -2841,7 +3160,7 @@
                       "format": "uuid"
                     }
                   ],
-                  "description": "a UUID",
+                  "description": "The UUID of the affected device.",
                   "format": "uuid"
                 },
                 "inactiveAt": {
@@ -2852,10 +3171,12 @@
                     {
                       "type": "null"
                     }
-                  ]
+                  ],
+                  "description": "When this device was marked inactive on the incident, or null."
                 },
                 "pausedAt": {
-                  "type": "string"
+                  "type": "string",
+                  "description": "When the incident began affecting this device."
                 },
                 "resumeRequestedAt": {
                   "anyOf": [
@@ -2865,7 +3186,8 @@
                     {
                       "type": "null"
                     }
-                  ]
+                  ],
+                  "description": "When Deepdock last asked the device to check again and resume, or null."
                 },
                 "resumedAt": {
                   "anyOf": [
@@ -2875,11 +3197,13 @@
                     {
                       "type": "null"
                     }
-                  ]
+                  ],
+                  "description": "When this device resumed, or null if it has yet to resume."
                 }
               },
               "required": ["deviceId", "inactiveAt", "pausedAt", "resumeRequestedAt", "resumedAt"]
-            }
+            },
+            "description": "The organisation’s devices affected by this incident."
           },
           "id": {
             "anyOf": [
@@ -2900,11 +3224,12 @@
                 "format": "uuid"
               }
             ],
-            "description": "a UUID",
+            "description": "The incident UUID.",
             "format": "uuid"
           },
           "openedAt": {
-            "type": "string"
+            "type": "string",
+            "description": "When the incident opened."
           },
           "programVersion": {
             "anyOf": [
@@ -2914,7 +3239,8 @@
               {
                 "type": "null"
               }
-            ]
+            ],
+            "description": "The reported program version, or null if unknown."
           },
           "reason": {
             "enum": [
@@ -2925,10 +3251,21 @@
               "readback_failed",
               "structure_changed",
               "system_stopped"
+            ],
+            "description": "Why the incident opened.",
+            "x-enum-descriptions": [
+              "the database access is gone; the customer sets it up again in the Deepdock client, then retry",
+              "The program presented a different certificate. Nothing was sent and the key is free. Confirm it on the device before retrying.",
+              "The program refused the device's sign-in before anything was sent. Renew access on the device and retry.",
+              "Two computers connected with the same device identity.",
+              "A write did not read back as expected. The action is paused.",
+              "The program changed and the action no longer fits it.",
+              "The program is installed but stopped."
             ]
           },
           "system": {
-            "type": "string"
+            "type": "string",
+            "description": "The system identifier used in API paths."
           }
         },
         "required": [
@@ -2964,11 +3301,12 @@
                 "format": "uuid"
               }
             ],
-            "description": "a UUID",
+            "description": "The UUID of the released device.",
             "format": "uuid"
           },
           "released": {
-            "const": true
+            "const": true,
+            "description": "Confirms that the device has been released from the organisation."
           }
         },
         "required": ["id", "released"]
@@ -2996,6 +3334,14 @@
               {
                 "type": "null"
               }
+            ],
+            "description": "Database access for the system. Null means no access standing is known.",
+            "x-enum-descriptions": [
+              "The device cannot use its database access: it is gone, refused, or does not reach the system's database. Setting up access again repairs it.",
+              "The customer has yet to set up access or has removed it.",
+              "The device has the database access its actions need.",
+              "The customer must approve access again on the device.",
+              "Access exists but the device lacks the password it needs."
             ]
           },
           "accessLastCheckedAt": {
@@ -3006,7 +3352,8 @@
               {
                 "type": "null"
               }
-            ]
+            ],
+            "description": "When the device last checked access, if its latest report could not check it. Null otherwise."
           },
           "actions": {
             "type": "array",
@@ -3017,11 +3364,13 @@
                   "properties": {
                     "action": {
                       "type": "string",
-                      "pattern": "^[a-z][a-zA-Z0-9]{2,48}$"
+                      "pattern": "^[a-z][a-zA-Z0-9]{2,48}$",
+                      "description": "The action name from the system’s action index."
                     },
                     "pausedAt": {
                       "type": "string",
-                      "pattern": "^([+-]?\\d{4}(?!\\d{2}\\b))((-?)((0[1-9]|1[0-2])(\\3([12]\\d|0[1-9]|3[01]))?|W([0-4]\\d|5[0-3])(-?[1-7])?|(00[1-9]|0[1-9]\\d|[12]\\d{2}|3([0-5]\\d|6[1-6])))(T((([01]\\d|2[0-3])((:?)[0-5]\\d)?|24:?00)([,.]\\d+(?!:))?)?(\\17[0-5]\\d([,.]\\d+)?)?([Zz]|([+-])([01]\\d|2[0-3]):?([0-5]\\d)?)?)?)?$"
+                      "pattern": "^([+-]?\\d{4}(?!\\d{2}\\b))((-?)((0[1-9]|1[0-2])(\\3([12]\\d|0[1-9]|3[01]))?|W([0-4]\\d|5[0-3])(-?[1-7])?|(00[1-9]|0[1-9]\\d|[12]\\d{2}|3([0-5]\\d|6[1-6])))(T((([01]\\d|2[0-3])((:?)[0-5]\\d)?|24:?00)([,.]\\d+(?!:))?)?(\\17[0-5]\\d([,.]\\d+)?)?([Zz]|([+-])([01]\\d|2[0-3]):?([0-5]\\d)?)?)?)?$",
+                      "description": "When the action was paused."
                     },
                     "reason": {
                       "enum": [
@@ -3029,10 +3378,19 @@
                         "credentials_rejected",
                         "readback_failed",
                         "structure_changed"
+                      ],
+                      "description": "Why the action is paused or blocked.",
+                      "x-enum-descriptions": [
+                        "The program presented a different certificate. Nothing was sent and the key is free. Confirm it on the device before retrying.",
+                        "The program refused the device's sign-in before anything was sent. Renew access on the device and retry.",
+                        "A write did not read back as expected. The action is paused.",
+                        "The program changed and the action no longer fits it."
                       ]
                     },
                     "state": {
-                      "const": "paused"
+                      "const": "paused",
+                      "description": "Whether the action is active, paused or blocked.",
+                      "x-enum-descriptions": ["The action is paused until its cause is resolved."]
                     }
                   },
                   "required": ["action", "pausedAt", "reason", "state"]
@@ -3042,7 +3400,8 @@
                   "properties": {
                     "action": {
                       "type": "string",
-                      "pattern": "^[a-z][a-zA-Z0-9]{2,48}$"
+                      "pattern": "^[a-z][a-zA-Z0-9]{2,48}$",
+                      "description": "The action name from the system’s action index."
                     },
                     "reason": {
                       "enum": [
@@ -3050,10 +3409,21 @@
                         "access_not_set_up",
                         "access_reapproval",
                         "client_update"
+                      ],
+                      "description": "Why the action is paused or blocked.",
+                      "x-enum-descriptions": [
+                        "the database access is gone; the customer sets it up again in the Deepdock client, then retry",
+                        "The customer needs to set up database access.",
+                        "The customer needs to approve database access again.",
+                        "The device needs a newer Deepdock client to run the action."
                       ]
                     },
                     "state": {
-                      "const": "blocked"
+                      "const": "blocked",
+                      "description": "Whether the action is active, paused or blocked.",
+                      "x-enum-descriptions": [
+                        "A change on the device is needed before the action can run."
+                      ]
                     }
                   },
                   "required": ["action", "reason", "state"]
@@ -3063,16 +3433,20 @@
                   "properties": {
                     "action": {
                       "type": "string",
-                      "pattern": "^[a-z][a-zA-Z0-9]{2,48}$"
+                      "pattern": "^[a-z][a-zA-Z0-9]{2,48}$",
+                      "description": "The action name from the system’s action index."
                     },
                     "state": {
-                      "const": "active"
+                      "const": "active",
+                      "description": "Whether the action is active, paused or blocked.",
+                      "x-enum-descriptions": ["The action itself is ready to run."]
                     }
                   },
                   "required": ["action", "state"]
                 }
               ]
-            }
+            },
+            "description": "The state of each action on this device."
           },
           "connectors": {
             "type": "array",
@@ -3080,14 +3454,18 @@
               "type": "object",
               "properties": {
                 "kind": {
-                  "enum": ["database", "http"]
+                  "enum": ["database", "http"],
+                  "description": "The connection type.",
+                  "x-enum-descriptions": ["A database connection.", "An HTTP connection."]
                 },
                 "name": {
-                  "type": "string"
+                  "type": "string",
+                  "description": "The connector name."
                 }
               },
               "required": ["kind", "name"]
-            }
+            },
+            "description": "The connectors for the system. Access describes the database connectors."
           },
           "label": {
             "anyOf": [
@@ -3097,31 +3475,56 @@
               {
                 "type": "null"
               }
-            ]
+            ],
+            "description": "The system’s display name, or null when unavailable."
           },
           "status": {
-            "enum": ["missing", "running", "stopped", "unknown", "vanished"]
+            "enum": ["missing", "running", "stopped", "unknown", "vanished"],
+            "description": "Whether the device found the program and saw it running.",
+            "x-enum-descriptions": [
+              "The device has never found the program.",
+              "The program is running on the device.",
+              "The program is stopped, or its database cannot be opened.",
+              "The device could not check the program or skipped the check because execution is stopped.",
+              "The device found the program before and cannot find it now."
+            ]
           },
           "system": {
-            "type": "string"
+            "type": "string",
+            "description": "The system identifier used in API paths."
           },
           "execution": {
             "type": "object",
             "properties": {
               "reason": {
-                "enum": ["device_outdated", "internal_error"]
+                "enum": ["device_outdated", "internal_error"],
+                "description": "Why execution stopped.",
+                "x-enum-descriptions": [
+                  "The device's Deepdock client is too old for this call. Wait for it to update.",
+                  "internal error; requestId names the request for support"
+                ]
               },
               "status": {
-                "const": "stopped"
+                "const": "stopped",
+                "description": "The execution state of the system.",
+                "x-enum-descriptions": ["The device cannot run any action of this system."]
               }
             },
-            "required": ["reason", "status"]
+            "required": ["reason", "status"],
+            "description": "A confirmed stop that affects all actions of this system, when present."
           },
           "version": {
-            "type": "string"
+            "type": "string",
+            "description": "The program version reported by the device, when available."
           },
           "versionIssue": {
-            "enum": ["not_found", "not_installed", "unreadable"]
+            "enum": ["not_found", "not_installed", "unreadable"],
+            "description": "Why the device could not report a program version, when known.",
+            "x-enum-descriptions": [
+              "The device could not find the program file.",
+              "The program is not installed on this device.",
+              "The program file has no readable version."
+            ]
           }
         },
         "required": [
