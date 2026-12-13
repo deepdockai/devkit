@@ -175,7 +175,7 @@ const renderSystems = (ctx: Ctx, data: unknown): string => {
   if (tally.unavailable > 0)
     lines.push(
       countLine(tally.unavailable, 'unavailable', 'unavailable'),
-      'Its reason is the error code a call gets now, and it says what makes the action available again.',
+      'Each reason is the error code a call gets now, and it says what makes the action available again.',
     )
   if (tally.unknown > 0)
     lines.push(
@@ -228,7 +228,7 @@ export const registerDevices = (program: Command, run: Run): void => {
 
   devices
     .command('systems')
-    .description('Show the systems a device runs and the state of their actions')
+    .description('Show the systems a device runs and the availability of their actions')
     .argument('<deviceId>', 'the full device id')
     .action((id, _options, cmd) => run(cmd, (ctx) => systemsOf(ctx, id)))
 }

@@ -57,7 +57,7 @@ curl "$BASE/v1/devices/$DEVICE/systems/example-erp/actions" \
 ```
 
 Answers `{ data: [ { name, operation, method, description, input, output } ] }`, filtered to your assigned
-actions (each entry also carries `available` and `reason` when the device has a verdict, as on `GET .../systems`), with the same JSON Schemas the OpenAPI document carries. A file action also carries
+actions (each entry also carries `available` and `reason`, `null` when the verdict is unknown, as on `GET .../systems`), with the same JSON Schemas the OpenAPI document carries. A file action also carries
 `file: true`: it answers with the file's bytes, not JSON. Use it at runtime to confirm an
 action exists before offering it in your UI, or to validate input client-side before sending.
 

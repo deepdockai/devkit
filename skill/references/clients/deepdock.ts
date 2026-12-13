@@ -138,27 +138,10 @@ export type ActionPause = {
   reason: 'certificate_changed' | 'credentials_rejected' | 'readback_failed' | 'structure_changed'
 }
 
-/** The refusal code a fresh call would answer with now. */
-export type AvailabilityReason =
-  | 'access_missing'
-  | 'access_outdated'
-  | 'action_not_configured'
-  | 'action_paused'
-  | 'certificate_changed'
-  | 'credentials_rejected'
-  | 'device_connected_twice'
-  | 'device_learning_only'
-  | 'device_offline'
-  | 'device_outdated'
-  | 'device_syncing'
-  | 'internal_error'
-  | 'system_unavailable'
-  | 'version_not_covered'
-
-/** Whether a fresh call to the action would be admitted: `null` means unknown, so call it anyway. */
+/** An action's availability with the pause the device reports for it. Spelled out rather than `ActionAvailability & { pause? }`: the pinned-contract `Same<>` check does not see an intersection as the same type as the API's union. */
 export type ActionState =
   | { action: string; available: true; reason: null; pause?: ActionPause }
-  | { action: string; available: false; reason: AvailabilityReason; pause?: ActionPause }
+  | { action: string; available: false; reason: UnavailableReason; pause?: ActionPause }
   | { action: string; available: null; reason: null; pause?: ActionPause }
 
 export type DeviceSystem = {
@@ -458,7 +441,7 @@ export class Deepdock {
     return { data, replayed: headers.get('Idempotent-Replayed') === 'true' }
   }
 
-  /** The device's systems and each action's state. A live call to the device: can answer device_offline. */
+  /** The device's systems and each action's availability. A live call to the device: can answer device_offline. */
   async systems(deviceId: string): Promise<DeviceSystem[]> {
     return (await this.send<DeviceSystem[]>(`/v1/devices/${encodeURIComponent(deviceId)}/systems`, { method: 'GET' })).data
   }

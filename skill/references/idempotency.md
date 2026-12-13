@@ -76,7 +76,7 @@ pending ──send──▶ sent ──2xx (fresh or replayed)──────
                    │  ──outcome_unknown ──────────────────────▶ unknown  (read back before anything else)
                    │  ──applied_unverified ───────────────────▶ unknown  (the entry exists: check it by result.created, never write it again)
                    │  ──invalid_input, target_rejected, action-specific 422, not_found, readback_failed ▶ refused  (key is free; new input gets a new key)
-                   │  ──action_paused, system_unavailable ────▶ sent     (retry once the action is active again)
+                   │  ──action_paused, system_unavailable ────▶ sent     (retry once `available` is no longer `false`)
 ```
 
 ## Example
