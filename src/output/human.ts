@@ -92,8 +92,10 @@ export const DEVICE_SYSTEM_COLUMNS: Columns = [
   'action',
   'version',
   'status',
+  'reportedAt',
   'state',
   'actions',
+  'available',
   'reason',
   'pausedReason',
   'since',
@@ -155,6 +157,11 @@ const cellFor = (key: string, value: unknown): Cell => {
   if (key === 'reason' || key.endsWith('Reason')) return words(text)
   if (key === 'revokedAt') return { text, style: 'red' }
   if (key === 'name' || key === 'action') return { text, style: 'bold' }
+  if (key === 'available') {
+    if (text === 'yes') return { text, style: 'green' }
+    if (text === 'no') return { text, style: 'yellow' }
+    return text
+  }
   if (key.endsWith('At') || key.endsWith('Since') || key === 'since') return { text, style: 'dim' }
   if (key === 'status' || key === 'state') {
     if (GOOD.has(text)) return { text, style: 'green' }
@@ -291,16 +298,6 @@ export const genericView = (data: unknown, style: Styler, allow: Columns): strin
   const flat = records.every((entry) => visibleEntries(entry, allow).every(([, v]) => isScalar(v)))
   if (flat) return genericTable(records, style, allow)
   return records.map((entry) => blockLines(entry, style, 0, allow).join('\n')).join('\n\n')
-}
-
-/** How many scalar values anywhere in `data` equal `word` (for "N actions are paused"). */
-export const countValue = (data: unknown, word: string): number => {
-  if (data === word) return 1
-  if (Array.isArray(data))
-    return data.reduce<number>((sum, item) => sum + countValue(item, word), 0)
-  if (isRecord(data))
-    return Object.values(data).reduce<number>((sum, item) => sum + countValue(item, word), 0)
-  return 0
 }
 
 /** "org:admin" is the identity provider's word; a person reads "Admin". */

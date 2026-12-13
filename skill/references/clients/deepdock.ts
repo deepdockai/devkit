@@ -132,19 +132,34 @@ export type Device = {
 
 export type PairBody = { code: string; label?: string }
 
+/** Why the device paused an action; present on any answer while the pause lasts. */
+export type ActionPause = {
+  pausedAt: string
+  reason: 'certificate_changed' | 'credentials_rejected' | 'readback_failed' | 'structure_changed'
+}
+
+/** The refusal code a fresh call would answer with now. */
+export type AvailabilityReason =
+  | 'access_missing'
+  | 'access_outdated'
+  | 'action_not_configured'
+  | 'action_paused'
+  | 'certificate_changed'
+  | 'credentials_rejected'
+  | 'device_connected_twice'
+  | 'device_learning_only'
+  | 'device_offline'
+  | 'device_outdated'
+  | 'device_syncing'
+  | 'internal_error'
+  | 'system_unavailable'
+  | 'version_not_covered'
+
+/** Whether a fresh call to the action would be admitted: `null` means unknown, so call it anyway. */
 export type ActionState =
-  | { action: string; state: 'active' }
-  | {
-      action: string
-      state: 'paused'
-      reason: 'structure_changed' | 'readback_failed' | 'credentials_rejected' | 'certificate_changed'
-      pausedAt: string
-    }
-  | {
-      action: string
-      state: 'blocked'
-      reason: 'client_update' | 'access_missing' | 'access_not_set_up' | 'access_reapproval'
-    }
+  | { action: string; available: true; reason: null; pause?: ActionPause }
+  | { action: string; available: false; reason: AvailabilityReason; pause?: ActionPause }
+  | { action: string; available: null; reason: null; pause?: ActionPause }
 
 export type DeviceSystem = {
   system: string
@@ -159,6 +174,8 @@ export type DeviceSystem = {
   /** The connectors the device runs for this system, by name and kind. */
   connectors: { name: string; kind: 'database' | 'http' }[]
   execution?: ExecutionStop
+  /** When the device answered this read. */
+  reportedAt: string
 }
 
 export type DeepdockOptions = {

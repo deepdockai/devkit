@@ -55,8 +55,8 @@ describe('devices systems on a terminal', () => {
       baseUrl: api.url,
       tty: true,
     })
-    expect(outcome.stdout).toMatch(/ACTION\s+STATE/)
-    expect(outcome.stdout).toMatch(/searchCustomers\s+active/)
+    expect(outcome.stdout).toMatch(/ACTION\s+AVAILABLE/)
+    expect(outcome.stdout).toMatch(/searchCustomers\s+yes/)
   })
 })
 
@@ -110,8 +110,8 @@ describe('colour', () => {
       tty: true,
       colour: true,
     })
-    expect(coloured.stdout).toContain(`${ESCAPE}32mactive`)
-    expect(coloured.stdout).toContain(`${ESCAPE}33mpaused`)
+    expect(coloured.stdout).toContain(`${ESCAPE}32myes`)
+    expect(coloured.stdout).toContain(`${ESCAPE}33mno`)
   })
 
   it('writes no escape code off a terminal, under --json, or with NO_COLOR', async () => {

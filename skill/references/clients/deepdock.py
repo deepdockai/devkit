@@ -210,7 +210,7 @@ class Deepdock:
         return WriteResult(data=data, replayed=headers.get("Idempotent-Replayed") == "true")
 
     def systems(self, device_id: str) -> List[Dict[str, Any]]:
-        """The device's systems and each action's state. A live call: can answer device_offline."""
+        """The device's systems and, per action, `available` (True, False or None for unknown), `reason` and `pause`. A live call: can answer device_offline."""
         data, _, _ = self._send("GET", f"/v1/devices/{quote(device_id, safe='')}/systems")
         return data
 

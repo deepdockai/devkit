@@ -118,7 +118,7 @@ AUTH="Authorization: Bearer $DEEPDOCK_API_KEY"
 curl -sS -X POST "$BASE/v1/devices" -H "$AUTH" -H 'Content-Type: application/json' \
   -d '{"code":"K7Q-4MX","label":"Demo"}'
 
-# The device's systems and action states (live; can answer device_offline)
+# The device's systems and each action's availability (live; can answer device_offline)
 curl -sS "$BASE/v1/devices/$DEVICE/systems" -H "$AUTH"
 
 # The action index (your assigned actions, with schemas)
@@ -152,7 +152,7 @@ answer or non-JSON; `read` as a POST with `limit` and `cursor` in the body; `wri
 
 1. Which device? From your product's configuration for that customer site; never from the
    user's free text.
-2. Is the action active? `systems()` once per session; show paused features as paused.
+2. Is the action available? `systems()` once per session; show a paused action (`pause`) as paused, and call one whose `available` is `null`.
 3. Which action and operation (create is POST, update is PATCH, delete is DELETE)? From the stored index for that system.
 4. Does the write need a reference (author user, open case, record id)? Read it first.
 5. Build the input in the types the schema declares; validate against the schema (`pattern`, `minLength`, `maxLength`,

@@ -325,16 +325,37 @@ describe('devices pair, rename, release', () => {
 })
 
 describe('devices systems and actions', () => {
-  it('shows the keys the API sent and counts paused and blocked actions, exit 0', async () => {
+  it('shows availability, reasons and pauses and counts each kind, exit 0', async () => {
     const outcome = await run(['devices', 'systems', DEVICE_ID], { tty: true })
     expect(outcome.code).toBe(0)
     expect(outcome.stdout).toContain('system: example-erp')
     expect(outcome.stdout).toContain('version: 25.3')
-    expect(outcome.stdout).toMatch(/createNote\s+paused\s+structure changed/)
+    expect(outcome.stdout).toContain('reportedAt: 2026-10-20T08:15:00Z')
+    expect(outcome.stdout).toMatch(/searchCustomers\s+yes/)
+    expect(outcome.stdout).toMatch(/createNote\s+no\s+action paused\s+structure changed/)
+    expect(outcome.stdout).toMatch(/updateNote\s+no\s+device outdated/)
+    expect(outcome.stdout).toMatch(/deleteNote\s+unknown/)
     expect(outcome.stdout).toContain('One action is paused.')
-    expect(outcome.stdout).toContain('503 action_paused')
-    expect(outcome.stdout).toMatch(/updateNote\s+blocked\s+client update/)
-    expect(outcome.stdout).toContain('One action is blocked.')
+    expect(outcome.stdout).toContain('2 actions are unavailable.')
+    expect(outcome.stdout).toContain('One action is unknown.')
+    expect(outcome.stdout).toContain('Unknown is not unavailable')
+  })
+
+  it('leaves the answer untouched under --json and prints no counts when all are available', async () => {
+    const data = [
+      {
+        system: 'example-erp',
+        reportedAt: PAIRED_AT,
+        actions: [{ action: 'searchCustomers', available: true, reason: null }],
+      },
+    ]
+    api.state.forced[`GET /partner/devices/${DEVICE_ID}/systems`] = { status: 200, body: { data } }
+    const plain = await run(['devices', 'systems', DEVICE_ID], { tty: true })
+    expect(plain.code).toBe(0)
+    expect(plain.stdout).toMatch(/searchCustomers\s+yes/)
+    expect(plain.stdout).not.toMatch(/actions? (is|are)/)
+    const json = await run(['devices', 'systems', DEVICE_ID, '--json'])
+    expect(JSON.parse(json.stdout).data).toEqual(data)
   })
 
   it('renders a differently shaped answer from the allowed keys it has', async () => {

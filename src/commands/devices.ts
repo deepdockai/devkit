@@ -5,7 +5,6 @@ import { deviceIdArg } from '../args.ts'
 import type { Ctx, Result } from '../context.ts'
 import { confirm } from '../output/confirm.ts'
 import {
-  countValue,
   DEVICE_SYSTEM_COLUMNS,
   deviceTable,
   field,
@@ -138,22 +137,50 @@ const release = async (ctx: Ctx, id: string): Promise<Result> => {
   }
 }
 
+type ActionTally = { paused: number; unavailable: number; unknown: number }
+
+/** One action as a flat row: `available` in words, the pause beside it. Other shapes pass through. */
+const flattenAction = (action: unknown, tally: ActionTally): unknown => {
+  if (!isRecord(action) || !('available' in action)) return action
+  const { available, pause, ...rest } = action
+  if (available === false) tally.unavailable += 1
+  else if (available !== true) tally.unknown += 1
+  if (isRecord(pause)) tally.paused += 1
+  return {
+    ...rest,
+    available: available === true ? 'yes' : available === false ? 'no' : 'unknown',
+    ...(isRecord(pause) ? { pausedReason: pause.reason, pausedAt: pause.pausedAt } : {}),
+  }
+}
+
+const flattenSystem = (system: unknown, tally: ActionTally): unknown =>
+  isRecord(system) && Array.isArray(system.actions)
+    ? { ...system, actions: system.actions.map((action) => flattenAction(action, tally)) }
+    : system
+
+const countLine = (count: number, one: string, many: string): string =>
+  count === 1 ? `One action is ${one}.` : `${count} actions are ${many}.`
+
 const renderSystems = (ctx: Ctx, data: unknown): string => {
-  const text = genericView(data, ctx.out, DEVICE_SYSTEM_COLUMNS)
+  const tally: ActionTally = { paused: 0, unavailable: 0, unknown: 0 }
+  const shown = Array.isArray(data) ? data.map((system) => flattenSystem(system, tally)) : data
+  const text = genericView(shown, ctx.out, DEVICE_SYSTEM_COLUMNS)
   if (text === '') return 'The device reports no systems.'
-  const paused = countValue(data, 'paused')
-  const blocked = countValue(data, 'blocked')
   const lines = [text]
-  if (paused > 0)
+  if (tally.paused > 0)
     lines.push(
-      paused === 1 ? 'One action is paused.' : `${paused} actions are paused.`,
-      'Only Deepdock resumes it; `deepdock incidents list` shows the incident.',
-      'Your code gets 503 action_paused from it until then.',
+      countLine(tally.paused, 'paused', 'paused'),
+      'The pause reason says who resumes it: Deepdock, or the customer renewing the sign-in in the Deepdock client; `deepdock incidents list` shows the incident.',
     )
-  if (blocked > 0)
+  if (tally.unavailable > 0)
     lines.push(
-      blocked === 1 ? 'One action is blocked.' : `${blocked} actions are blocked.`,
-      'Its reason says what unblocks it: a client update or the customer setting up the access.',
+      countLine(tally.unavailable, 'unavailable', 'unavailable'),
+      'Its reason is the error code a call gets now, and it says what makes the action available again.',
+    )
+  if (tally.unknown > 0)
+    lines.push(
+      countLine(tally.unknown, 'unknown', 'unknown'),
+      'Unknown is not unavailable: the device has no complete answer yet, so call the action anyway.',
     )
   return lines.join('\n')
 }
