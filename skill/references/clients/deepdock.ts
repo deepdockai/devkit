@@ -132,19 +132,17 @@ export type Device = {
 
 export type PairBody = { code: string; label?: string }
 
+/** Why the device paused an action; present on any answer while the pause lasts. */
+export type ActionPause = {
+  pausedAt: string
+  reason: 'certificate_changed' | 'credentials_rejected' | 'readback_failed' | 'structure_changed'
+}
+
+/** An action's availability with the pause the device reports for it. Spelled out rather than `ActionAvailability & { pause? }`: the pinned-contract `Same<>` check does not see an intersection as the same type as the API's union. */
 export type ActionState =
-  | { action: string; state: 'active' }
-  | {
-      action: string
-      state: 'paused'
-      reason: 'structure_changed' | 'readback_failed' | 'credentials_rejected' | 'certificate_changed'
-      pausedAt: string
-    }
-  | {
-      action: string
-      state: 'blocked'
-      reason: 'client_update' | 'access_missing' | 'access_not_set_up' | 'access_reapproval'
-    }
+  | { action: string; available: true; reason: null; pause?: ActionPause }
+  | { action: string; available: false; reason: UnavailableReason; pause?: ActionPause }
+  | { action: string; available: null; reason: null; pause?: ActionPause }
 
 export type DeviceSystem = {
   system: string
@@ -159,6 +157,8 @@ export type DeviceSystem = {
   /** The connectors the device runs for this system, by name and kind. */
   connectors: { name: string; kind: 'database' | 'http' }[]
   execution?: ExecutionStop
+  /** When the device answered this read. */
+  reportedAt: string
 }
 
 export type DeepdockOptions = {
@@ -441,7 +441,7 @@ export class Deepdock {
     return { data, replayed: headers.get('Idempotent-Replayed') === 'true' }
   }
 
-  /** The device's systems and each action's state. A live call to the device: can answer device_offline. */
+  /** The device's systems and each action's availability. A live call to the device: can answer device_offline. */
   async systems(deviceId: string): Promise<DeviceSystem[]> {
     return (await this.send<DeviceSystem[]>(`/v1/devices/${encodeURIComponent(deviceId)}/systems`, { method: 'GET' })).data
   }

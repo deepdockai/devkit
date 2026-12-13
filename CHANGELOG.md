@@ -1,5 +1,17 @@
 # Changelog
 
+## 2.0.5
+
+- **Breaking for code that reads action state:** `GET /v1/devices/{deviceId}/systems` now answers
+  `available`, `reason` and, while an action is paused, `pause` for each action, and `reportedAt`
+  for each system, without `state`. The values `active`, `paused` and `blocked` are gone. The
+  action index entries carry `available` and `reason` in place of `availability`. The pinned
+  OpenAPI document and the API references follow.
+- The bundled TypeScript and Python clients and `deepdock devices systems` follow: the command
+  shows `available` (yes, no or unknown) with the refusal reason and the pause, and counts paused,
+  unavailable and unknown actions. Copy the skill again and update code that reads an action's
+  `state`.
+
 ## 2.0.4
 
 - Refresh the device API pin for HTTP 408 `body_timeout`. The CLI returns exit 3 for this answer.

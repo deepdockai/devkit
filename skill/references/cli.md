@@ -23,7 +23,7 @@ the API key the CLI wrote to the app's env file.
 | `devices pair <code> [--label <text>]` | pair a device by the code on its screen, or the code `--admin pairing-code` prints on it (see [auth-and-keys.md](auth-and-keys.md#pairing-from-a-shell)) | member |
 | `devices rename <deviceId> <label>` | rename a device | member |
 | `devices release <deviceId>` | release a device (asks on a terminal; `--yes` otherwise) | admin |
-| `devices systems <deviceId>` | the device's live systems and action state, paused reasons included; `device_offline` is a normal answer | member |
+| `devices systems <deviceId>` | the device's live systems and each action's availability, pauses included; `device_offline` is a normal answer | member |
 | `actions list <deviceId> <system>` | the action index: every action with its operation and field schemas | member |
 | `keys list` | the organisation's API keys: name, prefix, created, last used, expires, status | member |
 | `keys create <name> --expires <7d\|30d\|90d> --write-env <file>` | create an API key: opens a link, a human approves "Create an API key in <Org>?", the CLI receives the key once and writes `DEEPDOCK_API_KEY=<key>` into the file. It keeps no copy and shows the value to nobody. Answers id, name, prefix, expiry and where it was written | admin |

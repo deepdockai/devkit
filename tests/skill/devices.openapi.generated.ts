@@ -119,7 +119,7 @@ export interface paths {
     }
     /**
      * List a device’s systems
-     * @description Read the systems on a device and see which actions are active, paused or blocked.
+     * @description Read the systems on a device and see, per action, whether a fresh call would be admitted now and, if not, why.
      */
     get: operations['listDeviceSystems']
     put?: never
@@ -163,11 +163,8 @@ export interface components {
       output: {
         [key: string]: unknown
       }
-      /**
-       * @description Present when the device needs access approved again for this action.
-       * @constant
-       */
-      availability?: 'blocked_pending_access'
+      /** @description Whether a fresh call would be admitted. Null means the verdict is unknown. */
+      available?: boolean | null
       /** @description A confirmed stop that affects all actions of this system, when present. */
       execution?: {
         /**
@@ -186,6 +183,23 @@ export interface components {
        * @constant
        */
       file?: true
+      /** @description The refusal code for a fresh call, or null when there is no refusal. */
+      reason?:
+        | 'access_missing'
+        | 'access_outdated'
+        | 'action_not_configured'
+        | 'action_paused'
+        | 'certificate_changed'
+        | 'credentials_rejected'
+        | 'device_connected_twice'
+        | 'device_learning_only'
+        | 'device_offline'
+        | 'device_outdated'
+        | 'device_syncing'
+        | 'internal_error'
+        | 'system_unavailable'
+        | 'version_not_covered'
+        | null
       /** @description The multipart file part for an action that uploads a file. */
       upload?: {
         /** @description The multipart field name. */
@@ -307,7 +321,7 @@ export interface components {
         access: 'missing' | 'not_set_up' | 'ok' | 'outdated' | 'password_missing' | null
         /** @description When the device last checked access, if its latest report could not check it. Null otherwise. */
         accessLastCheckedAt: string | null
-        /** @description Whether each action can be called at the time of this response. */
+        /** @description Whether a call to each action would be admitted, from the device’s last report. */
         actions: (
           | {
               /** @description The action name from the system’s action index. */
@@ -456,50 +470,96 @@ export interface components {
       access: 'missing' | 'not_set_up' | 'ok' | 'outdated' | 'password_missing' | null
       /** @description When the device last checked access, if its latest report could not check it. Null otherwise. */
       accessLastCheckedAt: string | null
-      /** @description The state of each action on this device. */
+      /** @description Whether a call to each action would be admitted, from a read made now. */
       actions: (
         | {
             /** @description The action name from the system’s action index. */
             action: string
-            /** @description When the action was paused. */
-            pausedAt: string
             /**
-             * @description Why the action is paused or blocked.
+             * @description Whether a fresh call would be admitted. Null means the verdict is unknown.
+             * @constant
+             */
+            available: false
+            /**
+             * @description The refusal code for a fresh call, or null when there is no refusal.
              * @enum {unknown}
              */
             reason:
+              | 'access_missing'
+              | 'access_outdated'
+              | 'action_not_configured'
+              | 'action_paused'
               | 'certificate_changed'
               | 'credentials_rejected'
-              | 'readback_failed'
-              | 'structure_changed'
-            /**
-             * @description Whether the action is active, paused or blocked.
-             * @constant
-             */
-            state: 'paused'
+              | 'device_connected_twice'
+              | 'device_learning_only'
+              | 'device_offline'
+              | 'device_outdated'
+              | 'device_syncing'
+              | 'internal_error'
+              | 'system_unavailable'
+              | 'version_not_covered'
+            /** @description Present while the device reports the action paused, whatever reason answers. */
+            pause?: {
+              /** @description When the action was paused. */
+              pausedAt: string
+              /**
+               * @description Why the action is paused.
+               * @enum {unknown}
+               */
+              reason:
+                | 'certificate_changed'
+                | 'credentials_rejected'
+                | 'readback_failed'
+                | 'structure_changed'
+            }
+          }
+        | {
+            /** @description The action name from the system’s action index. */
+            action: string
+            /** @description Whether a fresh call would be admitted. Null means the verdict is unknown. */
+            available: null
+            /** @description The refusal code for a fresh call, or null when there is no refusal. */
+            reason: null
+            /** @description Present while the device reports the action paused, whatever reason answers. */
+            pause?: {
+              /** @description When the action was paused. */
+              pausedAt: string
+              /**
+               * @description Why the action is paused.
+               * @enum {unknown}
+               */
+              reason:
+                | 'certificate_changed'
+                | 'credentials_rejected'
+                | 'readback_failed'
+                | 'structure_changed'
+            }
           }
         | {
             /** @description The action name from the system’s action index. */
             action: string
             /**
-             * @description Why the action is paused or blocked.
-             * @enum {unknown}
-             */
-            reason: 'access_missing' | 'access_not_set_up' | 'access_reapproval' | 'client_update'
-            /**
-             * @description Whether the action is active, paused or blocked.
+             * @description Whether a fresh call would be admitted. Null means the verdict is unknown.
              * @constant
              */
-            state: 'blocked'
-          }
-        | {
-            /** @description The action name from the system’s action index. */
-            action: string
-            /**
-             * @description Whether the action is active, paused or blocked.
-             * @constant
-             */
-            state: 'active'
+            available: true
+            /** @description The refusal code for a fresh call, or null when there is no refusal. */
+            reason: null
+            /** @description Present while the device reports the action paused, whatever reason answers. */
+            pause?: {
+              /** @description When the action was paused. */
+              pausedAt: string
+              /**
+               * @description Why the action is paused.
+               * @enum {unknown}
+               */
+              reason:
+                | 'certificate_changed'
+                | 'credentials_rejected'
+                | 'readback_failed'
+                | 'structure_changed'
+            }
           }
       )[]
       /** @description The connectors for the system. Access describes the database connectors. */
@@ -514,6 +574,8 @@ export interface components {
       }[]
       /** @description The system’s display name, or null when unavailable. */
       label: string | null
+      /** @description When the device answered this read. A system the device did not report carries the time of the read itself. */
+      reportedAt: string
       /**
        * @description Whether the device found the program and saw it running.
        * @enum {unknown}
@@ -1723,7 +1785,9 @@ export interface operations {
            *             "required": [
            *               "shipmentNumber"
            *             ]
-           *           }
+           *           },
+           *           "available": true,
+           *           "reason": null
            *         }
            *       ],
            *       "nextCursor": null
@@ -1926,9 +1990,11 @@ export interface operations {
            *           "actions": [
            *             {
            *               "action": "getShipment",
-           *               "state": "active"
+           *               "available": true,
+           *               "reason": null
            *             }
-           *           ]
+           *           ],
+           *           "reportedAt": "2026-12-10T09:18:00.000Z"
            *         }
            *       ],
            *       "nextCursor": null
