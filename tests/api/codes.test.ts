@@ -32,6 +32,7 @@ const DESIGN_TABLE: Record<number, string[]> = {
     'record_not_editable',
     'payload_too_large',
     'version_not_covered',
+    'structure_not_covered',
   ],
   3: [
     'device_offline',

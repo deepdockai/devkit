@@ -73,6 +73,8 @@ export const EXIT_CODES: Record<ApiErrorCode | PartnerApiCode | CliCode, ExitCod
   payload_too_large: 2,
   // Not a retry: Deepdock has to approve the customer's installed system version for the action first.
   version_not_covered: 2,
+  // Not a retry: Deepdock has to adapt the action to the customer's data structure first.
+  structure_not_covered: 2,
   // The file broke off before the device had it whole; this call wrote nothing, so a resend with the
   // same file and key is safe.
   upload_incomplete: 3,

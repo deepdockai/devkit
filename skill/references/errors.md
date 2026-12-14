@@ -84,6 +84,7 @@ names the types and points to `webhooks events`.
 | `device_syncing` | 503 | the device has not reported its Deepdock client yet (just paired, or its report did not come through); Deepdock asks it again. Nothing was written | yes, after `Retry-After` (5 s); a write with the same key | "the customer PC is connecting; retrying" |
 | `device_outdated` | 409 | the device's Deepdock client is too old for this call. It updates itself when a newer version is released for your organisation, once nobody is signed in on the PC. Nothing was written | after the update (on `GET /v1/devices/{deviceId}`, `outdated` turns `false` and the action leaves the system's `blockedActions`); retrying before it gets the same answer. A write keeps its key | "the Deepdock client on the customer PC needs an update" |
 | `version_not_covered` | 409 | the customer's installed version of the system is not yet approved by Deepdock for this action. Nothing was run. The message names the system, its version and the action | **no.** Retrying gets the same answer. It changes when Deepdock approves that version for the action, or when the customer runs an approved version | "this feature is not yet available for the customer's version of the software; Deepdock has to approve it first" |
+| `structure_not_covered` | 409 | Deepdock could not confirm that the installed program stores this action's data in the structure it was verified on. Nothing ran. Retry after Deepdock adapts the action. Older Deepdock clients on a device answer `version_not_covered` for this cause | **not before Deepdock adapts the action.** Retrying gets the same answer; do not loop | "this feature is not yet available for the customer's installation; Deepdock has to adapt it first" |
 | `action_paused` | 503 | the action is paused on the device (`GET .../systems` shows `pause.reason`); only Deepdock resumes it | later, when `GET .../systems` no longer shows `pause` for it and `available` is not `false`; do not loop | "this feature is paused while Deepdock checks the customer system" |
 | `system_unavailable` | 503 | the customer's program is stopped or missing on the device | later; often resolves when the customer restarts the program | "the customer's software is not running" |
 | `target_busy` | 503 | the device had no free place for the call, or the customer's system is busy or unreachable. Nothing ran | yes, after `Retry-After` (1 s); a write with the same key | "the customer's system is busy; retrying" |
@@ -140,6 +141,7 @@ const REACTION: Record<string, Reaction> = {
   device_syncing: 'retry-same-key',
   device_outdated: 'retry-later',
   version_not_covered: 'stop',
+  structure_not_covered: 'stop',
   action_paused: 'wait-paused',
   system_unavailable: 'retry-later',
   target_busy: 'retry-same-key',
