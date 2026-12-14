@@ -197,6 +197,7 @@ export interface components {
         | 'device_outdated'
         | 'device_syncing'
         | 'internal_error'
+        | 'structure_not_covered'
         | 'system_unavailable'
         | 'version_not_covered'
         | null
@@ -264,6 +265,7 @@ export interface components {
           | 'temporarily_unavailable'
           | 'partner_deactivated'
           | 'upload_incomplete'
+          | 'structure_not_covered'
         message: string
         /** @description Reference for this request when contacting Deepdock. */
         requestId?: string
@@ -348,6 +350,7 @@ export interface components {
                 | 'device_outdated'
                 | 'device_syncing'
                 | 'internal_error'
+                | 'structure_not_covered'
                 | 'system_unavailable'
                 | 'version_not_covered'
             }
@@ -497,6 +500,7 @@ export interface components {
               | 'device_outdated'
               | 'device_syncing'
               | 'internal_error'
+              | 'structure_not_covered'
               | 'system_unavailable'
               | 'version_not_covered'
             /** @description Present while the device reports the action paused, whatever reason answers. */

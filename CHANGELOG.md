@@ -1,5 +1,14 @@
 # Changelog
 
+## 2.0.6
+
+- Refresh the device API pin for HTTP 409 `structure_not_covered`: Deepdock could not confirm that
+  the installed program stores an action's data in the structure it was verified on. Nothing ran,
+  and a retry gets the same answer until Deepdock adapts the action. It is also a refusal reason
+  (`reason`) of an action in `GET /v1/devices/{deviceId}/systems` and in the action index.
+- The CLI returns exit 2 for this answer, like `version_not_covered`. The bundled TypeScript
+  `UnavailableReason` and the skill's error table follow. Copy the skill again.
+
 ## 2.0.5
 
 - **Breaking for code that reads action state:** `GET /v1/devices/{deviceId}/systems` now answers

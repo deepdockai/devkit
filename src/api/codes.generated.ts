@@ -47,6 +47,7 @@ export const API_ERROR_CODES = [
   'temporarily_unavailable',
   'partner_deactivated',
   'upload_incomplete',
+  'structure_not_covered',
 ] as const
 
 export type ApiErrorCode = (typeof API_ERROR_CODES)[number]

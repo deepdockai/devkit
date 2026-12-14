@@ -87,6 +87,7 @@ export type UnavailableReason =
   | 'access_missing'
   | 'access_outdated'
   | 'version_not_covered'
+  | 'structure_not_covered'
   | 'action_not_configured'
 
 /**
@@ -469,6 +470,7 @@ export class Deepdock {
  * left in `sent` with backoff (seconds, then minutes, for hours if the device stays offline).
  * For device_outdated, poll the device's `outdated` and `blockedActions` before retrying: it takes longer than minutes.
  * version_not_covered is not retried: Deepdock has to approve the installed version first.
+ * structure_not_covered is not retried either: Deepdock has to adapt the action first.
  * ---------------------------------------------------------------------------------------------- */
 
 export type PendingStatus = 'pending' | 'sent' | 'done' | 'unknown' | 'refused'

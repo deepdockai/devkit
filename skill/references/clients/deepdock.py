@@ -232,6 +232,7 @@ class Deepdock:
 # left in "sent" with backoff (seconds, then minutes, for hours if the device stays offline).
 # For device_outdated, poll the device's `outdated` and `blockedActions` before retrying: it takes longer than minutes.
 # version_not_covered is not retried: Deepdock has to approve the installed version first.
+# structure_not_covered is not retried either: Deepdock has to adapt the action first.
 # --------------------------------------------------------------------------------------------------
 
 CONFLICT_RETRIES = 5  # a running write finishes within seconds; beyond this, treat it as unknown
