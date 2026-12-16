@@ -374,7 +374,7 @@ export interface components {
               reason: null
             }
         )[]
-        /** @description Actions that need access approved again. Null means there is no verdict for the current set of actions. */
+        /** @description Actions blocked until the customer follows the note in the Deepdock client. Null means there is no verdict for the current set of actions. */
         lockedActions: string[] | null
         /** @description When the device reported this system’s state. */
         reportedAt: string
