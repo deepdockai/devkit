@@ -68,7 +68,7 @@ curl "$BASE/v1/devices/$DEVICE/systems" -H "Authorization: Bearer $DEEPDOCK_API_
 ```
 
 A live call to the device. A list; each entry has `system`, `label`, `version` (may be absent),
-`status`, `reportedAt` (when the device answered), `access` and `actions`, each with `action`,
+`status`, `reportedAt` (when the device answered; for a system it did not report, the time of the read), `access` and `actions`, each with `action`,
 `available` (`true`, `false` or `null`: unknown, so call the action anyway) and `reason` (the
 error code a call answers with now when `available` is `false`, otherwise `null`), plus `pause`
 (`reason` and `pausedAt`) while the device reports the action paused. `actions` lists every action
