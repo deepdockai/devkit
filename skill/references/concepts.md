@@ -23,7 +23,8 @@ Details: [auth-and-keys.md](auth-and-keys.md).
 
 The Deepdock client installed on the customer's Windows PC next to their system. It connects
 outwards to Deepdock; nothing in the customer's network is opened to the internet. A device is
-identified by a UUID (`id`), carries a `label`, `hostname`, `os`, `clientVersion`, `status`
+identified by a UUID (`id`), carries a `label`, `hostname`, `os`, `clientVersion`, `timeZone`
+(IANA time zone of the device's Windows clock, or `null` when unknown or not yet reported), `status`
 (`connected`, `syncing`, `offline` or `inactive`), `lastSeenAt`, `lastKnownAt`, `pairedAt` (may be `null`),
 `outdated` (an assigned action needs a newer client: it answers `device_outdated`) and the `systems` it reported (each with a `versionIssue` when `version` is missing, `blockedActions` when this device's client cannot run some actions yet: those answer `device_outdated` until the client updates, the others keep running, `execution` while the system is stopped, and `actions`: whether each of your actions on that system would be admitted now). An action whose system runs a program version Deepdock has not yet approved for it answers `version_not_covered`; nothing is sent to the system, and it works once Deepdock has approved that version. An action whose data the installed program no longer stores in the structure Deepdock verified it on answers `structure_not_covered`; nothing runs, and it works again once Deepdock has adapted the action. A device whose Deepdock client is older than this answer still answers `version_not_covered` for the same cause.
 
