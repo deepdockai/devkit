@@ -1,5 +1,14 @@
 # Changelog
 
+## 2.0.8
+
+- Refresh the device API pin for `timeZone` (`string | null`) on `PartnerDevice` (`GET /v1/devices`,
+  `GET /v1/devices/{deviceId}`, `POST /v1/devices`): the IANA time zone of the device's Windows
+  clock (such as `Europe/Berlin`), or `null` when the device cannot name its zone or has not
+  reported one yet.
+- The bundled TypeScript `Device` type and the skill's device references follow. Copy the skill
+  again.
+
 ## 2.0.7
 
 - Refresh the device API pin for the wording of an `outdated` database access. Nothing else about

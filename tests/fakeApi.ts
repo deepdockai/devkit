@@ -131,6 +131,7 @@ export const fakeDevice = (overrides: Partial<Device> = {}): Device => ({
   hostname: 'demo-pc',
   os: 'windows',
   clientVersion: null,
+  timeZone: 'Europe/Berlin',
   status: 'connected',
   lastSeenAt: null,
   lastKnownAt: null,

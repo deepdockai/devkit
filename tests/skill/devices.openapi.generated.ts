@@ -405,6 +405,8 @@ export interface components {
           status: 'stopped'
         }
       }[]
+      /** @description The IANA time zone of the device’s Windows clock, such as Europe/Berlin, from its latest report. Null when the device cannot name its zone or has not reported one. A change in Windows shows at the device’s next report, within 15 minutes. */
+      timeZone: string | null
       /** @description The client version available to this device when it differs from the installed version. */
       updateAvailable?: string
     }
@@ -646,6 +648,7 @@ export interface operations {
            *           "hostname": "BACKOFFICE-02",
            *           "os": "Windows 11",
            *           "clientVersion": "1.4.2",
+           *           "timeZone": "Europe/Berlin",
            *           "status": "connected",
            *           "lastSeenAt": "2026-12-10T09:18:00.000Z",
            *           "lastKnownAt": null,
@@ -845,6 +848,7 @@ export interface operations {
            *         "hostname": "BACKOFFICE-02",
            *         "os": "Windows 11",
            *         "clientVersion": "1.4.2",
+           *         "timeZone": "Europe/Berlin",
            *         "status": "syncing",
            *         "lastSeenAt": "2026-12-10T09:18:00.000Z",
            *         "lastKnownAt": null,
@@ -1074,6 +1078,7 @@ export interface operations {
            *         "hostname": "BACKOFFICE-02",
            *         "os": "Windows 11",
            *         "clientVersion": "1.4.2",
+           *         "timeZone": "Europe/Berlin",
            *         "status": "connected",
            *         "lastSeenAt": "2026-12-10T09:18:00.000Z",
            *         "lastKnownAt": null,

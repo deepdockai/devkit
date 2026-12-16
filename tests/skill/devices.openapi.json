@@ -62,6 +62,7 @@
                       "hostname": "BACKOFFICE-02",
                       "os": "Windows 11",
                       "clientVersion": "1.4.2",
+                      "timeZone": "Europe/Berlin",
                       "status": "connected",
                       "lastSeenAt": "2026-12-10T09:18:00.000Z",
                       "lastKnownAt": null,
@@ -358,6 +359,7 @@
                     "hostname": "BACKOFFICE-02",
                     "os": "Windows 11",
                     "clientVersion": "1.4.2",
+                    "timeZone": "Europe/Berlin",
                     "status": "syncing",
                     "lastSeenAt": "2026-12-10T09:18:00.000Z",
                     "lastKnownAt": null,
@@ -730,6 +732,7 @@
                     "hostname": "BACKOFFICE-02",
                     "os": "Windows 11",
                     "clientVersion": "1.4.2",
+                    "timeZone": "Europe/Berlin",
                     "status": "connected",
                     "lastSeenAt": "2026-12-10T09:18:00.000Z",
                     "lastKnownAt": null,
@@ -3175,6 +3178,17 @@
             },
             "description": "The systems from the device’s latest report. Empty while the device is syncing."
           },
+          "timeZone": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The IANA time zone of the device’s Windows clock, such as Europe/Berlin, from its latest report. Null when the device cannot name its zone or has not reported one. A change in Windows shows at the device’s next report, within 15 minutes."
+          },
           "updateAvailable": {
             "type": "string",
             "description": "The client version available to this device when it differs from the installed version."
@@ -3191,7 +3205,8 @@
           "outdated",
           "pairedAt",
           "status",
-          "systems"
+          "systems",
+          "timeZone"
         ]
       },
       "PartnerIncident": {

@@ -105,6 +105,8 @@ export type Device = {
   hostname: string
   os: string
   clientVersion: string | null
+  /** IANA time zone of the device's Windows clock (for example `Europe/Berlin`), or `null` when unknown or not yet reported. */
+  timeZone: string | null
   status: 'connected' | 'offline' | 'inactive' | 'syncing'
   lastSeenAt: string | null
   /** When the device last reported. `null` while the device is connected or syncing. */
