@@ -2636,7 +2636,7 @@
             "description": "The refusal code for a fresh call, or null when there is no refusal.",
             "x-enum-descriptions": [
               "the database access is gone; the customer sets it up again in the Deepdock client, then retry",
-              "the customer must set up the database access again in the Deepdock client, then retry",
+              "the device's access needs renewing; ask the customer to open the Deepdock client on that PC and follow the note there, then retry",
               "the device is not set up for this action yet",
               "the action is paused on this device",
               "The program presented a different certificate. Nothing was sent and the key is free. Confirm it on the device before retrying.",
@@ -2946,7 +2946,7 @@
                     "The device cannot use its database access: it is gone, refused, or does not reach the system's database. Setting up access again repairs it.",
                     "The customer has yet to set up access or has removed it.",
                     "The device has the database access its actions need.",
-                    "The customer must approve access again on the device.",
+                    "Ask the customer to open the Deepdock client on that PC and follow the note there, usually “Set up again”. If the client offers no such button, Deepdock follows up with the customer.",
                     "Access exists but the device lacks the password it needs."
                   ]
                 },
@@ -3001,7 +3001,7 @@
                             "description": "The refusal code for a fresh call, or null when there is no refusal.",
                             "x-enum-descriptions": [
                               "the database access is gone; the customer sets it up again in the Deepdock client, then retry",
-                              "the customer must set up the database access again in the Deepdock client, then retry",
+                              "the device's access needs renewing; ask the customer to open the Deepdock client on that PC and follow the note there, then retry",
                               "the device is not set up for this action yet",
                               "the action is paused on this device",
                               "The program presented a different certificate. Nothing was sent and the key is free. Confirm it on the device before retrying.",
@@ -3078,7 +3078,7 @@
                       "type": "null"
                     }
                   ],
-                  "description": "Actions that need access approved again. Null means there is no verdict for the current set of actions."
+                  "description": "Actions blocked until the customer follows the note in the Deepdock client. Null means there is no verdict for the current set of actions."
                 },
                 "reportedAt": {
                   "type": "string",
@@ -3423,7 +3423,7 @@
               "The device cannot use its database access: it is gone, refused, or does not reach the system's database. Setting up access again repairs it.",
               "The customer has yet to set up access or has removed it.",
               "The device has the database access its actions need.",
-              "The customer must approve access again on the device.",
+              "Ask the customer to open the Deepdock client on that PC and follow the note there, usually “Set up again”. If the client offers no such button, Deepdock follows up with the customer.",
               "Access exists but the device lacks the password it needs."
             ]
           },
@@ -3478,7 +3478,7 @@
                       "description": "The refusal code for a fresh call, or null when there is no refusal.",
                       "x-enum-descriptions": [
                         "the database access is gone; the customer sets it up again in the Deepdock client, then retry",
-                        "the customer must set up the database access again in the Deepdock client, then retry",
+                        "the device's access needs renewing; ask the customer to open the Deepdock client on that PC and follow the note there, then retry",
                         "the device is not set up for this action yet",
                         "the action is paused on this device",
                         "The program presented a different certificate. Nothing was sent and the key is free. Confirm it on the device before retrying.",

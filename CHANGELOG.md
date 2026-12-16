@@ -1,5 +1,16 @@
 # Changelog
 
+## 2.0.7
+
+- Refresh the device API pin for the wording of an `outdated` database access. Nothing else about
+  `access`, `lockedActions` or the `access_outdated` code changes (no field, status or code). The
+  API now tells you to ask the customer to open the Deepdock client on that PC and follow the note
+  there, usually "Set up again"; if the client offers no such button, Deepdock follows up with the
+  customer. It no longer promises the button.
+- The skill's `access`, `lockedActions` and `access_outdated` rows, the error table and the exit
+  code 3 note follow. `access_missing` keeps its own "Set up again" instruction. Copy the skill
+  again.
+
 ## 2.0.6
 
 - Refresh the device API pin for HTTP 409 `structure_not_covered`: Deepdock could not confirm that
