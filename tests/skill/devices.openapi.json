@@ -9,7 +9,7 @@
       "get": {
         "operationId": "listDevices",
         "summary": "List devices",
-        "description": "List paired devices in the organisation, most recently paired first.",
+        "description": "List paired devices in the organisation, most recently paired first. A device’s lastKnownAt is its last report, or its last contact when it reported no system.",
         "parameters": [
           {
             "name": "limit",
@@ -27,7 +27,7 @@
             "name": "cursor",
             "in": "query",
             "required": false,
-            "description": "The previous page's nextCursor, passed back as is. Opaque: its format can change.",
+            "description": "The previous page's nextCursor, passed back as is. Its format can change.",
             "schema": {
               "type": "string"
             }
@@ -323,7 +323,7 @@
       "post": {
         "operationId": "pairDevice",
         "summary": "Pair a device",
-        "description": "Pair a device to the organisation using the code shown on its screen.",
+        "description": "Pair a device to the organisation using the code shown on its screen. The answer is the device as a read gives it: its lastKnownAt is its last report, or its last contact when it reported no system.",
         "requestBody": {
           "required": true,
           "content": {
@@ -697,7 +697,7 @@
       "get": {
         "operationId": "getDevice",
         "summary": "Get a device",
-        "description": "Read one paired device and its last known systems and action availability.",
+        "description": "Read one paired device and its last known systems and action availability. Its lastKnownAt is its last report, or its last contact when it reported no system.",
         "parameters": [
           {
             "name": "deviceId",
@@ -1273,7 +1273,7 @@
             "name": "cursor",
             "in": "query",
             "required": false,
-            "description": "The previous page's nextCursor, passed back as is. Opaque: its format can change.",
+            "description": "The previous page's nextCursor, passed back as is. Its format can change.",
             "schema": {
               "type": "string"
             }
@@ -2150,7 +2150,7 @@
       "get": {
         "operationId": "listDeviceSystems",
         "summary": "List a device’s systems",
-        "description": "Read the systems on a device and see, per action, whether a fresh call would be admitted now and, if not, why.",
+        "description": "Read the systems on a device and see, per action, whether a fresh call would be admitted now and, if not, why. A system the device did not report carries the time of the read as its reportedAt.",
         "parameters": [
           {
             "name": "deviceId",
@@ -2559,7 +2559,7 @@
                 "type": "null"
               }
             ],
-            "description": "Whether a fresh call would be admitted. Null means the verdict is unknown."
+            "description": "Whether a fresh call would be admitted. Null means unknown."
           },
           "execution": {
             "type": "object",
@@ -2636,7 +2636,7 @@
                 "type": "null"
               }
             ],
-            "description": "The refusal code for a fresh call, or null when there is no refusal.",
+            "description": "The refusal code for a fresh call, or null if none.",
             "x-enum-descriptions": [
               "the database access is gone; the customer sets it up again in the Deepdock client, then retry",
               "the device's access needs renewing; ask the customer to open the Deepdock client on that PC and follow the note there, then retry",
@@ -2760,7 +2760,7 @@
                 "type": "string"
               },
               "created": {
-                "description": "Record created by an unverified write, or null if its ID is unknown.",
+                "description": "Record an unverified write created, or null if unknown.",
                 "type": ["object", "null"],
                 "properties": {
                   "chartId": {
@@ -2876,7 +2876,7 @@
                 "type": "null"
               }
             ],
-            "description": "When the device last reported, or when it last made contact if it reported no system. Null while connected or syncing."
+            "description": "Last report or contact from the device. Null while connected or syncing."
           },
           "lastSeenAt": {
             "anyOf": [
@@ -2887,7 +2887,7 @@
                 "type": "null"
               }
             ],
-            "description": "When Deepdock last recorded a connection or message from the device, or null."
+            "description": "When Deepdock last recorded a connection or message, or null."
           },
           "os": {
             "type": "string",
@@ -2962,7 +2962,7 @@
                       "type": "null"
                     }
                   ],
-                  "description": "When the device last checked access, if its latest report could not check it. Null otherwise."
+                  "description": "Last access check, when the report skipped it. Null otherwise."
                 },
                 "actions": {
                   "type": "array",
@@ -2978,7 +2978,7 @@
                           },
                           "available": {
                             "const": false,
-                            "description": "Whether a fresh call would be admitted. Null means the verdict is unknown.",
+                            "description": "Whether a fresh call would be admitted. Null means unknown.",
                             "x-enum-descriptions": [
                               "A check refuses a call. See reason for its error code."
                             ]
@@ -3001,7 +3001,7 @@
                               "system_unavailable",
                               "version_not_covered"
                             ],
-                            "description": "The refusal code for a fresh call, or null when there is no refusal.",
+                            "description": "The refusal code for a fresh call, or null if none.",
                             "x-enum-descriptions": [
                               "the database access is gone; the customer sets it up again in the Deepdock client, then retry",
                               "the device's access needs renewing; ask the customer to open the Deepdock client on that PC and follow the note there, then retry",
@@ -3033,11 +3033,11 @@
                           },
                           "available": {
                             "type": "null",
-                            "description": "Whether a fresh call would be admitted. Null means the verdict is unknown."
+                            "description": "Whether a fresh call would be admitted. Null means unknown."
                           },
                           "reason": {
                             "type": "null",
-                            "description": "The refusal code for a fresh call, or null when there is no refusal."
+                            "description": "The refusal code for a fresh call, or null if none."
                           }
                         },
                         "required": ["action", "available", "reason"]
@@ -3052,21 +3052,21 @@
                           },
                           "available": {
                             "const": true,
-                            "description": "Whether a fresh call would be admitted. Null means the verdict is unknown.",
+                            "description": "Whether a fresh call would be admitted. Null means unknown.",
                             "x-enum-descriptions": [
                               "No check refuses a call, and all checks could run."
                             ]
                           },
                           "reason": {
                             "type": "null",
-                            "description": "The refusal code for a fresh call, or null when there is no refusal."
+                            "description": "The refusal code for a fresh call, or null if none."
                           }
                         },
                         "required": ["action", "available", "reason"]
                       }
                     ]
                   },
-                  "description": "Whether a call to each action would be admitted, from the device’s last report."
+                  "description": "Whether each action would be admitted, from the device’s last report."
                 },
                 "lockedActions": {
                   "anyOf": [
@@ -3081,7 +3081,7 @@
                       "type": "null"
                     }
                   ],
-                  "description": "Actions blocked until the customer follows the note in the Deepdock client. Null means there is no verdict for the current set of actions."
+                  "description": "Actions blocked until the customer follows the client’s note. Null: no verdict."
                 },
                 "reportedAt": {
                   "type": "string",
@@ -3128,7 +3128,7 @@
                       "type": "null"
                     }
                   ],
-                  "description": "Why the program version is missing, or null when the device did not give a reason.",
+                  "description": "Why the program version is missing, or null without a reason.",
                   "x-enum-descriptions": [
                     "The device could not find the program file.",
                     "The program is not installed on this device.",
@@ -3176,7 +3176,7 @@
                 "versionIssue"
               ]
             },
-            "description": "The systems from the device’s latest report. Empty while the device is syncing."
+            "description": "Systems in the device’s latest report. Empty while syncing."
           },
           "timeZone": {
             "anyOf": [
@@ -3187,11 +3187,11 @@
                 "type": "null"
               }
             ],
-            "description": "The IANA time zone of the device’s Windows clock, such as Europe/Berlin, from its latest report. Null when the device cannot name its zone or has not reported one. A change in Windows shows at the device’s next report, within 15 minutes."
+            "description": "The device’s IANA time zone, such as Europe/Berlin, or null if unknown."
           },
           "updateAvailable": {
             "type": "string",
-            "description": "The client version available to this device when it differs from the installed version."
+            "description": "The client version on offer, when it differs from the installed one."
           }
         },
         "required": [
@@ -3285,7 +3285,7 @@
                       "type": "null"
                     }
                   ],
-                  "description": "When Deepdock last asked the device to check again and resume, or null."
+                  "description": "When Deepdock last asked the device to resume, or null."
                 },
                 "resumedAt": {
                   "anyOf": [
@@ -3451,7 +3451,7 @@
                 "type": "null"
               }
             ],
-            "description": "When the device last checked access, if its latest report could not check it. Null otherwise."
+            "description": "Last access check, when the report skipped it. Null otherwise."
           },
           "actions": {
             "type": "array",
@@ -3467,7 +3467,7 @@
                     },
                     "available": {
                       "const": false,
-                      "description": "Whether a fresh call would be admitted. Null means the verdict is unknown.",
+                      "description": "Whether a fresh call would be admitted. Null means unknown.",
                       "x-enum-descriptions": [
                         "A check refuses a call. See reason for its error code."
                       ]
@@ -3490,7 +3490,7 @@
                         "system_unavailable",
                         "version_not_covered"
                       ],
-                      "description": "The refusal code for a fresh call, or null when there is no refusal.",
+                      "description": "The refusal code for a fresh call, or null if none.",
                       "x-enum-descriptions": [
                         "the database access is gone; the customer sets it up again in the Deepdock client, then retry",
                         "the device's access needs renewing; ask the customer to open the Deepdock client on that PC and follow the note there, then retry",
@@ -3549,11 +3549,11 @@
                     },
                     "available": {
                       "type": "null",
-                      "description": "Whether a fresh call would be admitted. Null means the verdict is unknown."
+                      "description": "Whether a fresh call would be admitted. Null means unknown."
                     },
                     "reason": {
                       "type": "null",
-                      "description": "The refusal code for a fresh call, or null when there is no refusal."
+                      "description": "The refusal code for a fresh call, or null if none."
                     },
                     "pause": {
                       "type": "object",
@@ -3595,12 +3595,12 @@
                     },
                     "available": {
                       "const": true,
-                      "description": "Whether a fresh call would be admitted. Null means the verdict is unknown.",
+                      "description": "Whether a fresh call would be admitted. Null means unknown.",
                       "x-enum-descriptions": ["No check refuses a call, and all checks could run."]
                     },
                     "reason": {
                       "type": "null",
-                      "description": "The refusal code for a fresh call, or null when there is no refusal."
+                      "description": "The refusal code for a fresh call, or null if none."
                     },
                     "pause": {
                       "type": "object",
@@ -3634,7 +3634,7 @@
                 }
               ]
             },
-            "description": "Whether a call to each action would be admitted, from a read made now."
+            "description": "Whether each action would be admitted, from a read made now."
           },
           "connectors": {
             "type": "array",
@@ -3669,7 +3669,7 @@
           "reportedAt": {
             "type": "string",
             "pattern": "^([+-]?\\d{4}(?!\\d{2}\\b))((-?)((0[1-9]|1[0-2])(\\3([12]\\d|0[1-9]|3[01]))?|W([0-4]\\d|5[0-3])(-?[1-7])?|(00[1-9]|0[1-9]\\d|[12]\\d{2}|3([0-5]\\d|6[1-6])))(T((([01]\\d|2[0-3])((:?)[0-5]\\d)?|24:?00)([,.]\\d+(?!:))?)?(\\17[0-5]\\d([,.]\\d+)?)?([Zz]|([+-])([01]\\d|2[0-3]):?([0-5]\\d)?)?)?)?$",
-            "description": "When the device answered this read. A system the device did not report carries the time of the read itself."
+            "description": "When the device answered this read."
           },
           "status": {
             "enum": ["missing", "running", "stopped", "unknown", "vanished"],

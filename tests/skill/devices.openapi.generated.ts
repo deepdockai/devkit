@@ -11,13 +11,13 @@ export interface paths {
     }
     /**
      * List devices
-     * @description List paired devices in the organisation, most recently paired first.
+     * @description List paired devices in the organisation, most recently paired first. A device’s lastKnownAt is its last report, or its last contact when it reported no system.
      */
     get: operations['listDevices']
     put?: never
     /**
      * Pair a device
-     * @description Pair a device to the organisation using the code shown on its screen.
+     * @description Pair a device to the organisation using the code shown on its screen. The answer is the device as a read gives it: its lastKnownAt is its last report, or its last contact when it reported no system.
      */
     post: operations['pairDevice']
     delete?: never
@@ -35,7 +35,7 @@ export interface paths {
     }
     /**
      * Get a device
-     * @description Read one paired device and its last known systems and action availability.
+     * @description Read one paired device and its last known systems and action availability. Its lastKnownAt is its last report, or its last contact when it reported no system.
      */
     get: operations['getDevice']
     put?: never
@@ -119,7 +119,7 @@ export interface paths {
     }
     /**
      * List a device’s systems
-     * @description Read the systems on a device and see, per action, whether a fresh call would be admitted now and, if not, why.
+     * @description Read the systems on a device and see, per action, whether a fresh call would be admitted now and, if not, why. A system the device did not report carries the time of the read as its reportedAt.
      */
     get: operations['listDeviceSystems']
     put?: never
@@ -163,7 +163,7 @@ export interface components {
       output: {
         [key: string]: unknown
       }
-      /** @description Whether a fresh call would be admitted. Null means the verdict is unknown. */
+      /** @description Whether a fresh call would be admitted. Null means unknown. */
       available?: boolean | null
       /** @description A confirmed stop that affects all actions of this system, when present. */
       execution?: {
@@ -183,7 +183,7 @@ export interface components {
        * @constant
        */
       file?: true
-      /** @description The refusal code for a fresh call, or null when there is no refusal. */
+      /** @description The refusal code for a fresh call, or null if none. */
       reason?:
         | 'access_missing'
         | 'access_outdated'
@@ -269,7 +269,7 @@ export interface components {
         message: string
         /** @description Reference for this request when contacting Deepdock. */
         requestId?: string
-        /** @description Record created by an unverified write, or null if its ID is unknown. */
+        /** @description Record an unverified write created, or null if unknown. */
         created?: {
           chartId?: string
         } | null
@@ -302,9 +302,9 @@ export interface components {
       id: string | '00000000-0000-0000-0000-000000000000' | 'ffffffff-ffff-ffff-ffff-ffffffffffff'
       /** @description The display name of the device. */
       label: string | null
-      /** @description When the device last reported, or when it last made contact if it reported no system. Null while connected or syncing. */
+      /** @description Last report or contact from the device. Null while connected or syncing. */
       lastKnownAt: string | null
-      /** @description When Deepdock last recorded a connection or message from the device, or null. */
+      /** @description When Deepdock last recorded a connection or message, or null. */
       lastSeenAt: string | null
       /** @description The operating system reported by the device. */
       os: string
@@ -317,24 +317,24 @@ export interface components {
        * @enum {unknown}
        */
       status: 'connected' | 'inactive' | 'offline' | 'syncing'
-      /** @description The systems from the device’s latest report. Empty while the device is syncing. */
+      /** @description Systems in the device’s latest report. Empty while syncing. */
       systems: {
         /** @description Database access for the system. Null means no access standing is known. */
         access: 'missing' | 'not_set_up' | 'ok' | 'outdated' | 'password_missing' | null
-        /** @description When the device last checked access, if its latest report could not check it. Null otherwise. */
+        /** @description Last access check, when the report skipped it. Null otherwise. */
         accessLastCheckedAt: string | null
-        /** @description Whether a call to each action would be admitted, from the device’s last report. */
+        /** @description Whether each action would be admitted, from the device’s last report. */
         actions: (
           | {
               /** @description The action name from the system’s action index. */
               action: string
               /**
-               * @description Whether a fresh call would be admitted. Null means the verdict is unknown.
+               * @description Whether a fresh call would be admitted. Null means unknown.
                * @constant
                */
               available: false
               /**
-               * @description The refusal code for a fresh call, or null when there is no refusal.
+               * @description The refusal code for a fresh call, or null if none.
                * @enum {unknown}
                */
               reason:
@@ -357,24 +357,24 @@ export interface components {
           | {
               /** @description The action name from the system’s action index. */
               action: string
-              /** @description Whether a fresh call would be admitted. Null means the verdict is unknown. */
+              /** @description Whether a fresh call would be admitted. Null means unknown. */
               available: null
-              /** @description The refusal code for a fresh call, or null when there is no refusal. */
+              /** @description The refusal code for a fresh call, or null if none. */
               reason: null
             }
           | {
               /** @description The action name from the system’s action index. */
               action: string
               /**
-               * @description Whether a fresh call would be admitted. Null means the verdict is unknown.
+               * @description Whether a fresh call would be admitted. Null means unknown.
                * @constant
                */
               available: true
-              /** @description The refusal code for a fresh call, or null when there is no refusal. */
+              /** @description The refusal code for a fresh call, or null if none. */
               reason: null
             }
         )[]
-        /** @description Actions blocked until the customer follows the note in the Deepdock client. Null means there is no verdict for the current set of actions. */
+        /** @description Actions blocked until the customer follows the client’s note. Null: no verdict. */
         lockedActions: string[] | null
         /** @description When the device reported this system’s state. */
         reportedAt: string
@@ -387,7 +387,7 @@ export interface components {
         system: string
         /** @description The reported program version, or null if unknown. */
         version: string | null
-        /** @description Why the program version is missing, or null when the device did not give a reason. */
+        /** @description Why the program version is missing, or null without a reason. */
         versionIssue: 'not_found' | 'not_installed' | 'unreadable' | null
         /** @description Actions requiring a newer Deepdock client, when present. */
         blockedActions?: string[]
@@ -405,9 +405,9 @@ export interface components {
           status: 'stopped'
         }
       }[]
-      /** @description The IANA time zone of the device’s Windows clock, such as Europe/Berlin, from its latest report. Null when the device cannot name its zone or has not reported one. A change in Windows shows at the device’s next report, within 15 minutes. */
+      /** @description The device’s IANA time zone, such as Europe/Berlin, or null if unknown. */
       timeZone: string | null
-      /** @description The client version available to this device when it differs from the installed version. */
+      /** @description The client version on offer, when it differs from the installed one. */
       updateAvailable?: string
     }
     PartnerIncident: {
@@ -429,7 +429,7 @@ export interface components {
         inactiveAt: string | null
         /** @description When the incident began affecting this device. */
         pausedAt: string
-        /** @description When Deepdock last asked the device to check again and resume, or null. */
+        /** @description When Deepdock last asked the device to resume, or null. */
         resumeRequestedAt: string | null
         /** @description When this device resumed, or null if it has yet to resume. */
         resumedAt: string | null
@@ -473,20 +473,20 @@ export interface components {
     SystemState: {
       /** @description Database access for the system. Null means no access standing is known. */
       access: 'missing' | 'not_set_up' | 'ok' | 'outdated' | 'password_missing' | null
-      /** @description When the device last checked access, if its latest report could not check it. Null otherwise. */
+      /** @description Last access check, when the report skipped it. Null otherwise. */
       accessLastCheckedAt: string | null
-      /** @description Whether a call to each action would be admitted, from a read made now. */
+      /** @description Whether each action would be admitted, from a read made now. */
       actions: (
         | {
             /** @description The action name from the system’s action index. */
             action: string
             /**
-             * @description Whether a fresh call would be admitted. Null means the verdict is unknown.
+             * @description Whether a fresh call would be admitted. Null means unknown.
              * @constant
              */
             available: false
             /**
-             * @description The refusal code for a fresh call, or null when there is no refusal.
+             * @description The refusal code for a fresh call, or null if none.
              * @enum {unknown}
              */
             reason:
@@ -523,9 +523,9 @@ export interface components {
         | {
             /** @description The action name from the system’s action index. */
             action: string
-            /** @description Whether a fresh call would be admitted. Null means the verdict is unknown. */
+            /** @description Whether a fresh call would be admitted. Null means unknown. */
             available: null
-            /** @description The refusal code for a fresh call, or null when there is no refusal. */
+            /** @description The refusal code for a fresh call, or null if none. */
             reason: null
             /** @description Present while the device reports the action paused, whatever reason answers. */
             pause?: {
@@ -546,11 +546,11 @@ export interface components {
             /** @description The action name from the system’s action index. */
             action: string
             /**
-             * @description Whether a fresh call would be admitted. Null means the verdict is unknown.
+             * @description Whether a fresh call would be admitted. Null means unknown.
              * @constant
              */
             available: true
-            /** @description The refusal code for a fresh call, or null when there is no refusal. */
+            /** @description The refusal code for a fresh call, or null if none. */
             reason: null
             /** @description Present while the device reports the action paused, whatever reason answers. */
             pause?: {
@@ -580,7 +580,7 @@ export interface components {
       }[]
       /** @description The system’s display name, or null when unavailable. */
       label: string | null
-      /** @description When the device answered this read. A system the device did not report carries the time of the read itself. */
+      /** @description When the device answered this read. */
       reportedAt: string
       /**
        * @description Whether the device found the program and saw it running.
@@ -624,7 +624,7 @@ export interface operations {
       query?: {
         /** @description The maximum number of items on this page. */
         limit?: number
-        /** @description The previous page's nextCursor, passed back as is. Opaque: its format can change. */
+        /** @description The previous page's nextCursor, passed back as is. Its format can change. */
         cursor?: string
       }
       header?: never
@@ -1410,7 +1410,7 @@ export interface operations {
       query?: {
         /** @description The maximum number of items on this page. */
         limit?: number
-        /** @description The previous page's nextCursor, passed back as is. Opaque: its format can change. */
+        /** @description The previous page's nextCursor, passed back as is. Its format can change. */
         cursor?: string
       }
       header?: never

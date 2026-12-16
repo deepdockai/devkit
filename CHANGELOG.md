@@ -1,5 +1,16 @@
 # Changelog
 
+## 2.0.9
+
+- Refresh the device API pin for reworded descriptions. No field, type, status, code or parameter
+  changes. `GET /v1/devices`, `POST /v1/devices` and `GET /v1/devices/{deviceId}` now say that a
+  device's `lastKnownAt` is its last report, or its last contact when it reported no system;
+  `GET /v1/devices/{deviceId}/systems` says that a system the device did not report carries the
+  time of the read as its `reportedAt`. The `cursor` parameter of `GET /v1/devices` and
+  `GET /v1/incidents` is described without the word "opaque" (it still is: pass it back as is).
+  Other field descriptions are shorter.
+- The skill's `lastKnownAt` and `reportedAt` rows follow. Copy the skill again.
+
 ## 2.0.8
 
 - Refresh the device API pin for `timeZone` (`string | null`) on `PartnerDevice` (`GET /v1/devices`,

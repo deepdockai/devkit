@@ -50,7 +50,7 @@ has a display `label` (may be `null`), a `version` the device reported (may be a
 | device `status` | `syncing` | Deepdock is waiting for the device to report its client. The `systems` list stays empty until the device reports. | show "syncing"; if a call answers `device_syncing`, retry after `Retry-After` |
 | device `status` | `offline` | the device is not connected right now (PC off, no network) | calls answer `device_offline` (also while `connected`, if a Deepdock restart cuts a call off); retry later, show "offline" |
 | device `status` | `inactive` | not connected for 7 days; still paired | as offline; check with the site whether the PC still exists |
-| device `lastKnownAt` | ISO time or `null` | the time of the device's last report. `null` while it is connected or syncing | show the last known state with this time; it may be out of date |
+| device `lastKnownAt` | ISO time or `null` | the time of the device's last report, or of its last contact when it reported no system. `null` while it is connected or syncing | show the last known state with this time; it may be out of date |
 | system `status` | `running` | the customer's program is running on the device | normal |
 | system `status` | `stopped` | the program is installed but not running | calls answer `system_unavailable`; the site starts the program |
 | system `status` | `missing` | the device has never found the program on this PC | the PC does not run it; calls answer `system_unavailable` |
