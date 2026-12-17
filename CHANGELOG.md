@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+- `deepdock docs "<question>"` prints the sections of the live partner documentation that answer a
+  question, as Markdown with a source link each (`--system <s>` narrows it to one system,
+  `--tokens <n>` sets about how much it prints). `deepdock docs action <system>/<action>` prints
+  one action's full contract. Both need a sign-in and an organisation, like `systems list`.
+- The skill tells your coding agent to run them before it writes a call. Copy the skill again.
+
 ## 2.0.10
 
 - The skill describes `access_missing` and `action_not_configured` as the API now answers them. No

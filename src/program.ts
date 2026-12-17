@@ -3,6 +3,7 @@ import { CliError, usageError } from './api/errors.ts'
 import { registerActions } from './commands/actions.ts'
 import { registerAuth } from './commands/auth.ts'
 import { registerDevices } from './commands/devices.ts'
+import { registerDocs } from './commands/docs.ts'
 import { registerIncidents } from './commands/incidents.ts'
 import { registerKeys } from './commands/keys.ts'
 import { registerOrg } from './commands/org.ts'
@@ -117,6 +118,7 @@ const buildProgram = (rt: Runtime, state: State): Command => {
   registerSystems(program, run)
   registerDevices(program, run)
   registerActions(program, run)
+  registerDocs(program, run)
   registerKeys(program, run)
   registerIncidents(program, run)
   registerWebhooks(program, run)
