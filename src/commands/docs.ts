@@ -149,7 +149,7 @@ const fill = async (ctx: Ctx, entry: Entry): Promise<Section> => {
   } catch (error) {
     if (!(error instanceof CliError) || error.code !== 'not_found') throw error
     ctx.note(
-      `Warning: the page of ${action.system}/${action.name} was not found; showing the search snippet only.`,
+      `Warning: the page of ${stripControl(`${action.system}/${action.name}`)} was not found; showing the search snippet only.`,
     )
     return section(entry.text, entry.url, false)
   }

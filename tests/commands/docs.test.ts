@@ -180,17 +180,33 @@ describe('docs', () => {
     })
   })
 
-  it('cuts a first entry that alone exceeds --tokens at the last line break', async () => {
+  it('cuts a first entry at the last line break that leaves room for its header and the marker', async () => {
     const line = 'x'.repeat(50)
-    api.state.docsHits = [guide('Long', Array.from({ length: 60 }, () => line).join('\n'))]
+    api.state.docsHits = [guide('Long section', Array.from({ length: 60 }, () => line).join('\n'))]
     const outcome = await docs(['long', '--tokens', '200', '--json'])
     const { sections } = JSON.parse(outcome.stdout).data
     expect(sections).toHaveLength(1)
-    // 200 tokens are 800 characters. The block carries its header (55 characters) and the marker
-    // (21 characters and a line break), so 723 characters of text remain: 14 whole lines.
+    // 200 tokens are 800 characters. The header takes 71, the marker line 22, so 707 remain: 13 whole
+    // lines of 51 characters with their break (without the marker's 22 it would be 14).
     const text: string = sections[0].text
-    expect(text).toBe(`${Array.from({ length: 14 }, () => line).join('\n')}\n[cut at --tokens 200]`)
-    expect(`## Long\nSource: ${sections[0].url}\n\n${text}`.length).toBeLessThanOrEqual(800)
+    expect(text).toBe(`${Array.from({ length: 13 }, () => line).join('\n')}\n[cut at --tokens 200]`)
+    expect(`## Long section\nSource: ${sections[0].url}\n\n${text}`.length).toBeLessThanOrEqual(800)
+  })
+
+  it('counts headers and separators against --tokens, not only the texts', async () => {
+    // The texts alone are 250 + 350 = 600 tokens; with their headers and the separator they are 631.
+    api.state.docsHits = [guide('First', textOf(250)), guide('Second', textOf(350))]
+    const outcome = await docs(['q', '--tokens', '600', '--json'])
+    const titles = JSON.parse(outcome.stdout).data.sections.map((s: { title: string }) => s.title)
+    expect(titles).toEqual(['First'])
+  })
+
+  it('keeps the title line above a text that starts with a hash but is not a heading', async () => {
+    api.state.docsHits = [guide('Tags', '#hashtag is a tag')]
+    const outcome = await docs(['tags'])
+    expect(outcome.stdout).toBe(
+      `## Tags\nSource: ${DOCS_ORIGIN}/guides/tags\n\n#hashtag is a tag\n`,
+    )
   })
 
   it('stops at the first later entry that does not fit, even if a smaller one follows', async () => {
@@ -258,6 +274,14 @@ describe('docs', () => {
     ])
     const human = await docs(['gone'])
     expect(human.stdout).toContain(`Source: ${DOCS_ORIGIN}/systems/example-erp/gone\n`)
+  })
+
+  it('writes no control character of an action name to stderr', async () => {
+    api.state.docsHits = [actionHit('bad\u001b[2Jname')]
+    const outcome = await docs(['bad', '--json'])
+    expect(outcome.code).toBe(0)
+    expect(outcome.stderr).toContain('the page of example-erp/bad[2Jname was not found')
+    expect(outcome.stderr).not.toContain('\u001b')
   })
 
   it('says so and exits 0 when nothing matches', async () => {
