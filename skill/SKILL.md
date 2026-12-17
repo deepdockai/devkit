@@ -72,9 +72,10 @@ and what your code does with the result.
    prompt), or `--admin setup` exits 0, poll `deepdock devices list --json` (or
    `GET /v1/devices/{id}`) every 10 seconds, for at most 1 minute, until the system's `access` is
    `ok`. On timeout, ask the human what the client window shows. Then read each action's availability once
-   with `deepdock devices systems <deviceId> --json`. For `not_set_up`, `outdated`, `missing` and
-   `password_missing`, tell the human the matching button
+   with `deepdock devices systems <deviceId> --json`. For `not_set_up` and `outdated`, tell the human the matching button
    ([references/concepts.md](references/concepts.md#every-status-value-and-what-it-means-for-you)).
+   For `missing` and `password_missing`, ask the human to open the Deepdock client on that PC and
+   follow what it shows; where it shows nothing, Deepdock restores the access.
    Check `access` again after the client updates itself or new actions are assigned: `outdated`
    means the human sets up again.
 4. **Fetch the schemas.** `deepdock systems openapi <system> --org <slug> > openapi/<system>.json`
