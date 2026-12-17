@@ -51,30 +51,11 @@ assigned a subset. Write code only for actions that appear in both the document 
 
 ## The action index
 
-```bash
-curl "$BASE/v1/devices/$DEVICE/systems/example-erp/actions" \
-  -H "Authorization: Bearer $DEEPDOCK_API_KEY"
-```
-
-Answers `{ data: [ { name, operation, method, description, input, output } ] }`, filtered to your assigned
-actions (each entry also carries `available` and `reason`, `null` when the verdict is unknown, as on `GET .../systems`), with the same JSON Schemas the OpenAPI document carries. A file action also carries
-`file: true`: it answers with the file's bytes, not JSON. Use it at runtime to confirm an
-action exists before offering it in your UI, or to validate input client-side before sending.
+Run `deepdock docs "action index"` for the index's fields, what it filters and the `file: true` marker. `deepdock actions list <deviceId> <system>` prints it for one device. Use it at runtime to confirm an action exists before offering it in your UI, or to validate input client-side before sending.
 
 ## The device's systems
 
-```bash
-curl "$BASE/v1/devices/$DEVICE/systems" -H "Authorization: Bearer $DEEPDOCK_API_KEY"
-```
-
-A live call to the device. A list; each entry has `system`, `label`, `version` (may be absent),
-`status`, `reportedAt` (when the device answered; for a system it did not report, the time of the read), `access` and `actions`, each with `action`,
-`available` (`true`, `false` or `null`: unknown, so call the action anyway) and `reason` (the
-error code a call answers with now when `available` is `false`, otherwise `null`), plus `pause`
-(`reason` and `pausedAt`) while the device reports the action paused. `actions` lists every action
-of yours on that system, the refused ones included. Answers `503 device_offline` when the device is not
-connected: that is a normal state, not an error in your code. Do not poll it tightly; it reaches the
-customer's PC.
+Run `deepdock docs "device systems availability"` for the fields and the availability verdicts. It is a live call to the device, so it answers `device_offline` while the PC is off, which is a normal state; do not poll it tightly.
 
 ## Generated clients
 
