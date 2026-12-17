@@ -25,7 +25,7 @@ Node 22.13 or newer. Installed globally (`npm install -g @deepdockai/cli`) the c
 You need a Deepdock partner organisation and a member account in it; Deepdock sets the
 organisation up with you (get in touch at [deepdock.ai](https://deepdock.ai)). To try things out
 you need a demo device: a Windows machine of your own running the same system as your customers,
-with the Deepdock client installed from `https://api.deepdock.ai/public/client/download` and
+with the Deepdock client installed from `https://api.deepdock.ai/public/client/download/<your slug>` and
 holding only invented, marked data. While unpaired, the client shows a pairing code on its screen.
 
 ## Quick start

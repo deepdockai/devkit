@@ -17,7 +17,7 @@ deepdock systems openapi example-erp --org <slug> > openapi/example-erp.json
 curl "$BASE/v1/systems/example-erp/openapi.json" -H "Authorization: Bearer $DEEPDOCK_API_KEY"
 ```
 
-OpenAPI 3.1, one document per system, cacheable privately for 60 seconds. It is never public:
+OpenAPI 3.1, one document per system, served with `Cache-Control: private, no-store`, so fetch it again after Deepdock enables another action. It is never public:
 `GET /v1/systems/{system}/openapi.json` needs your API key like the rest of `/v1`
 (`401 unauthenticated` without one), and the CLI fetches it with its sign-in instead. Discover through the CLI; check the
 document into the repository and refresh it with the same command when you touch the integration.
@@ -25,7 +25,7 @@ document into the repository and refresh it with the same command when you touch
 What to read off it:
 
 - **`paths`**: one operation per action at
-  `/v1/devices/{deviceId}/systems/{system}/actions/{action}`; each is a `post` (read, create) or a `patch` (update);
+  `/v1/devices/{deviceId}/systems/{system}/actions/{action}`; each is a `post` (read, create), a `patch` (update) or a `delete` (delete);
   its `operation` says which. Any other method answers `405 invalid_request` with `Allow` naming
   the right one.
 - **`summary` and `description`**: what the action does and what it changes in the system, what
@@ -34,8 +34,8 @@ What to read off it:
   fields.
 - **Inputs** are the `requestBody` object schema of every action, read or write:
   `additionalProperties: false`, each property with its declared `type`, and for text `maxLength`
-  and possibly `minLength`, `pattern`, `enum` and a `description` such as "prefix match: case, punctuation and
-  umlaut spelling are ignored". A read's body also takes `limit` (integer, 1 to 250, default 25) and
+  and possibly `minLength`, `pattern`, `enum` and a `description`; a search input's description states its
+  match rule and what a blank value means. A read's body also takes `limit` (integer, 1 to 250, default 25) and
   `cursor` (opaque). An optional input is not in `required` and its description says what an
   omitted value becomes. A write's `Idempotency-Key` header
   parameter carries its own pattern (8 to 128 characters of `A-Z a-z 0-9 _ -`).

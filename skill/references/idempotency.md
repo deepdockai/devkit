@@ -1,6 +1,6 @@
 # Idempotency for writes
 
-Every write (a `create` action, called with `POST`, or an `update`, called with `PATCH`) carries an `Idempotency-Key` header. Without it the request is
+Every write (a `create` action, called with `POST`, an `update`, called with `PATCH`, or a `delete`, called with `DELETE`) carries an `Idempotency-Key` header. Without it the request is
 refused with `400 invalid_request`. A read ignores the header.
 
 ## The key

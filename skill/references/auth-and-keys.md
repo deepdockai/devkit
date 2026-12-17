@@ -66,10 +66,13 @@ There is no sign-in from an environment variable.
 
 ## Pairing a device
 
-A device is the Deepdock client installed next to the customer's system. The installer is at
-`/public/client/download` under the base URL (production:
-`https://api.deepdock.ai/public/client/download`); the link carries no credential, so it can be
-sent to a new site as is. The pairing code is what ties the device to your organisation.
+A device is the Deepdock client installed next to the customer's system. Your own build of the
+client is at `https://api.deepdock.ai/public/client/download/<your slug>` (Deepdock chooses the
+slug when it approves your organisation and never changes it); the link answers `404` while no
+build is pinned for you. The slug-less `/public/client/download` is Deepdock's unbranded build,
+which any partner can pair. A partner-branded build pairs only with its own partner
+(`other_partner_build`). The links carry no credential, so they can be sent to a new site as
+they are. The pairing code is what ties the device to your organisation.
 
 1. While unpaired, the client shows a code such as `K7Q-4MX`: 6 characters from
    `ABCDEFGHJKMNPQRSTVWXYZ23456789`. Case and the dash do not matter.
@@ -98,10 +101,9 @@ Pairing answers:
 |---|---|---|
 | `invalid_request` | 400 | the code is malformed; fix the input |
 | `pairing_code_invalid` | 404 | unknown, expired, replaced, already used, or the device is offline; ask for a fresh code |
-| `body_timeout` | 408 | Deepdock timed out reading the pairing request body; send the request again |
 | `other_partner_build` | 409 | the device runs another partner's branded client; only that partner can pair it |
-| `device_update_required` | 409 | the device's Deepdock client is too old for a system of your organisation (`error.reason` `lacks`), or has not reported its client yet (`unreported`, retry in a minute); update the client on the device, then pair again |
 | `rate_limited` | 429 | more than 5 failed pairing attempts in 60 seconds with this key; wait up to a minute |
+| `temporarily_unavailable` | 503 | a short outage at Deepdock; retry after `Retry-After` |
 
 Successful pairings do not count against the limit; malformed codes are refused before counting.
 

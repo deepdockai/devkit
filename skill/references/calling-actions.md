@@ -3,13 +3,13 @@
 All paths are under `/v1/devices/{deviceId}/systems/{system}/actions/{action}`. `deviceId` is the
 UUID from pairing; `system` and `action` are the slugs from the action index.
 
-## Calling an action: POST, or PATCH for an update
+## Calling an action: POST, PATCH or DELETE
 
 Every action is called with a flat JSON object as the body. A read and a create are `POST`, an
-update is `PATCH`. What the action does is its `operation` (`read`, `create` or `update`), and its
-`method` (`POST` or `PATCH`), in the action index and the OpenAPI document. Any other method
-answers `405 invalid_request` with `Allow` naming the action's one method, so a `POST` to an update
-is refused, not run.
+update is `PATCH` and a delete is `DELETE`. What the action does is its `operation` (`read`,
+`create`, `update` or `delete`), and its `method`, in the action index and the OpenAPI document.
+Any other method answers `405 invalid_request` with `Allow` naming the action's one method, so a
+`POST` to an update is refused, not run.
 
 Inputs are typed as the action's schema declares them and are never sent as text when they are not:
 an integer is a JSON number (`"customerId": 4711`, not `"4711"`; the text form is refused with
@@ -50,9 +50,10 @@ curl -X POST "$BASE/v1/devices/$DEVICE/systems/example-erp/actions/searchCustome
 - Rows are the customer's records. Values can be `null` where the schema says so. Dates and other
   non-numeric values arrive as text in the system's own format (the schema and description say
   which); numbers as JSON numbers.
-- A read's description may say a field is a **prefix match** and what it ignores (case,
-  punctuation, umlaut spelling). Design your search UI around that rule rather than filtering
-  client-side.
+- A search input states its match rule in its description ("Prefix match." or "Contains match.")
+  and what a blank value means. The OpenAPI document carries it with the input: read it there, or
+  run `deepdock docs "search match rule"`, and design your search UI around it rather than
+  filtering client-side.
 
 ### File actions
 
@@ -81,7 +82,7 @@ curl -X POST "$BASE/v1/devices/$DEVICE/systems/example-erp/actions/downloadDocum
   short body. Their default 45-second timeout applies to the wait for the answer and to each gap
   between reads. A large file can take longer to transfer.
 
-### Writes (create and update)
+### Writes (create, update and delete)
 
 Body: a flat JSON object with only the fields the schema lists (`additionalProperties: false`) and
 all of its `required` ones, each typed as the schema declares. Header `Idempotency-Key`, required.
@@ -101,8 +102,8 @@ curl -X POST "$BASE/v1/devices/$DEVICE/systems/example-erp/actions/createNote" \
 - The returned id is the system's own id (for example `noteId`). Store it as the system gave it;
   do not predict or re-key it. Result field types come from each action's own output schema: do not
   reuse one action's result type for another.
-- Each update under a new key writes again and may add an entry to the system's own change log,
-  even when values are unchanged. Do not "update" to no-op.
+- A system may log an update in its own change log, and the system's docs say when. Do not
+  "update" to no-op.
 
 Full idempotency rules: [idempotency.md](idempotency.md).
 
@@ -125,7 +126,7 @@ Never invent an id, copy one from another device, or hard-code one from a test r
 
 - **Send each input as the type its schema declares.** An id the schema declares as an integer goes
   in as a JSON number (`"customerId": 1001`), one it declares as text goes in as text
-  (`"customerId": "1001"`: digits only, no leading zero, at most 10 characters). A value of the
+  (`"customerId": "1001"`). A value of the
   wrong type is refused with `422 invalid_input`, never converted. Result field types also come
   from the action's own output schema.
 - **Mark every test text `TEST-DEEPDOCK-<id>`** on the demo device only, and list what you created
@@ -164,9 +165,9 @@ Run `deepdock docs "response headers"` for the headers an answer carries (`Idemp
 
 ```ts
 type Ok<T> = { data: T }
-type Err = { error: { code: string; message: string; requestId?: string; systems?: string[] } }
+type Err = { error: { code: string; message: string; requestId: string; systems?: string[] } }
 ```
 
-`requestId` comes with a `500`: give it to Deepdock support. `systems` comes with
+Every error body carries a `requestId`: give it to Deepdock support. `systems` comes with
 `system_not_on_device`: the systems this device reported or you were assigned. Unwrap once in one
 place; never read `message` in code paths, only show it or log it.

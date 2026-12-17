@@ -53,7 +53,7 @@ Run `deepdock docs "systems on a device"` for what a system is and how to read i
 | system `status` | `missing` | the device has never found the program on this PC | the PC does not run it; calls answer `system_unavailable` |
 | system `status` | `vanished` | the device found the program once and cannot find it now | check that it is still installed on that PC; calls answer `system_unavailable`; contact the site and Deepdock |
 | system `status` | `unknown` | the device could not tell whether the program runs (its probe failed or is unavailable on that PC) | do not read it as stopped; the device decides when a call arrives |
-| system `access` | `ok`, `outdated`, `missing`, `password_missing`, `not_set_up`, or `null` | the database access the device last reported (`null`: none known yet) | `outdated` refuses the actions that need the missing right with `access_outdated`, `missing` (the access is gone or was refused, or the device cannot reach the database) and `password_missing` (the account exists but its stored password is not on the PC) refuse every action with `access_missing`; for `missing` and `password_missing` the Deepdock client on that PC shows the customer what to do; where it shows nothing, Deepdock restores the access. For `outdated`, ask the customer to open the Deepdock client on that PC and follow the note there, usually "Set up again"; if the client offers no such button, Deepdock follows up with the customer. The incident closes by itself once `access` is `ok`, nothing to resume |
+| system `access` | `ok`, `outdated`, `missing`, `password_missing`, `not_set_up`, or `null` | the database access the device last reported (`null`: none known yet) | `outdated` refuses the actions that need the missing right with `access_outdated`, `missing` (the access is gone or was refused, or the device cannot reach the database) and `password_missing` (the account exists but its stored password is not on the PC) refuse every action with `access_missing`; for `missing` and `password_missing` the Deepdock client on that PC shows the customer what to do; where it shows nothing, Deepdock restores the access. For `outdated`, ask the customer to open the Deepdock client on that PC and follow the note there, usually "Erneut einrichten" / "Set up again"; if the client offers no such button, Deepdock follows up with the customer. The incident closes by itself once `access` is `ok`, nothing to resume |
 | system `accessLastCheckedAt` | ISO time or `null` | set when `access` is the last known value because the device could not read it (its database stopped or unreachable): when it last read it. `null` when the latest report read it | show the access as last known, with this time; nothing to do until the device reads it again |
 | system `versionIssue` | `not_installed`, `not_found`, `unreadable`, or `null` | why `version` is missing, when the device says: its database service is not on the PC, its program file was not found, or the file carries no readable version. `null` (absent on `GET .../systems`) with a version, and from a device that does not say | show the reason beside the missing version; there is nothing to do on your side |
 | system `lockedActions` (device list only) | list of action names or `null` | the actions blocked because the device's database account lacks a right they need, under its current action set; on `GET .../systems` their `actions` entries read `available: false` with `access_outdated`, unless a check earlier in that order refuses first. `null`: no verdict yet, or the verdict is for an older action set | do not offer a listed action as available; it answers `access_outdated` until the customer follows the note in the Deepdock client on that PC |
@@ -63,12 +63,12 @@ Run `deepdock docs "systems on a device"` for what a system is and how to read i
 | action `pause` | `{ "pausedAt": ..., "reason": ... }`, or absent | the device reports the action paused. It is present whatever the entry's own `reason` says: a call may be refused for an earlier check first (`device_offline`, say) while the pause lasts | show the feature as paused; poll `GET .../systems` at a low rate; the pause `reason` rows below say who resumes it |
 | action `reason` | `device_outdated` | the device's Deepdock client is too old for this action | calls answer `device_outdated`; the client updates itself |
 | action `reason` | `access_missing` | the device's access to the program is gone or was refused (the account cannot log in, or its password is missing) | calls answer `access_missing`; nothing ran. The Deepdock client on that PC shows the customer what to do; where it shows nothing, Deepdock restores the access |
-| action `reason` | `action_not_configured` | this device is not set up for the action (no database access, a missing target or a missing record folder) | calls answer `action_not_configured`; when the system's `access` is `not_set_up`, the customer sets up the access ("Zugang einrichten", Set up access); otherwise contact Deepdock |
-| action `reason` | `access_outdated` | the database access lacks a right this action needs | calls answer `access_outdated`; ask the customer to open the Deepdock client on that PC and follow the note there, usually "Set up again". If the client offers no such button, Deepdock follows up with the customer |
+| action `reason` | `action_not_configured` | this device is not set up for the action (no database access, a missing target or a missing record folder) | calls answer `action_not_configured`; when the system's `access` is `not_set_up`, the customer sets up the access ("Zugang einrichten" / "Set up access"); otherwise contact Deepdock |
+| action `reason` | `access_outdated` | the database access lacks a right this action needs | calls answer `access_outdated`; ask the customer to open the Deepdock client on that PC and follow the note there, usually "Erneut einrichten" / "Set up again". If the client offers no such button, Deepdock follows up with the customer |
 | pause `reason` | `structure_changed` | the system changed in a way the action depends on (for example a vendor update); Deepdock reviews and resumes | wait; nothing to do on your side |
 | pause `reason` | `readback_failed` | a write's result did not match, so nothing was saved | wait; tell the user the change was not saved |
-| pause `reason` | `credentials_rejected` | the program no longer accepts the sign-in the device stored for it (for example a changed password) | tell the user to choose "Anmeldung erneuern" (Renew sign-in) in the Deepdock client; the action resumes by itself once the new sign-in works, nothing to resume |
-| pause `reason` | `certificate_changed` | the program's server certificate is not the one the device accepted at sign-in | tell the user to choose "Anmeldung erneuern" (Renew sign-in) in the Deepdock client, compare the fingerprint it shows and sign in again; the action resumes by itself, nothing to resume |
+| pause `reason` | `credentials_rejected` | the program no longer accepts the sign-in the device stored for it (for example a changed password) | tell the user to choose "Anmeldung erneuern" / "Renew sign-in" in the Deepdock client; the action resumes by itself once the new sign-in works, nothing to resume |
+| pause `reason` | `certificate_changed` | the program's server certificate is not the one the device accepted at sign-in | tell the user to choose "Anmeldung erneuern" / "Renew sign-in" in the Deepdock client, compare the fingerprint it shows and sign in again; the action resumes by itself, nothing to resume |
 
 Switch on these values; any value you do not know is shown as it is.
 
@@ -85,14 +85,17 @@ the action expects:
 |---|---|---|
 | `structure_changed` | `503 action_paused` | the system changed (for example a vendor update); Deepdock reviews and resumes |
 | `readback_failed` | that call `409 readback_failed`, later calls `503 action_paused` | a write's result did not match, so nothing was saved |
-| `system_stopped`, `system_missing` | `503 system_unavailable` | the customer's program is stopped or not found on the device |
 
-Each pause opens an **incident** (`GET /v1/incidents`). Only Deepdock lifts a pause; staff at the
-customer's site see that an action is paused but cannot resume it; there is no partner call to
-resume. A stopped or missing system needs no resume: its incident closes once the system is back.
+An **incident** (`GET /v1/incidents`) is the record of a pause or of a lost access. The reasons a partner
+sees are `structure_changed`, `readback_failed`, `system_stopped`, `access_missing`,
+`duplicate_identity`, `credentials_rejected` and `certificate_changed`. Only Deepdock lifts a pause;
+staff at the customer's site see that an action is paused but cannot resume it; there is no partner
+call to resume. A stopped system (`system_stopped`, calls answer `503 system_unavailable`) needs no
+resume: its incident closes once the program runs. A program that is not installed opens no incident.
 
 An incident has `id`, `system`, `programVersion` (the version of the vendor's program its devices
 run, `null` when they reported none), `action` (`null` for a system-level incident), `reason`,
-`openedAt`, `closedAt`, and `devices` with `deviceId`, `pausedAt`, `resumedAt` and `inactiveAt`. It
-closes once none of its devices is still paused. `GET /v1/incidents` lists incidents that are open
-or closed within the last 30 days, newest first, at most 100.
+`openedAt`, `closedAt`, and `devices` with `deviceId`, `pausedAt`, `resumedAt`,
+`resumeRequestedAt` and `inactiveAt`. It closes once none of its devices is still paused.
+`GET /v1/incidents` lists incidents that are open or closed within the last 30 days, newest first;
+a page holds 100 by default and up to 500 (`limit`): follow `nextCursor` until it is `null`.

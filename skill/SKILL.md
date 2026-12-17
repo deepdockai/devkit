@@ -50,8 +50,9 @@ Never guess a field, a value or a code that the docs do not state.
 2. **See what you have, pair the test device.** `deepdock systems list --json` (the systems and
    actions assigned to your organisation) and `deepdock devices list --json` (your paired devices).
    To pair a new device, the human names it as their own test PC. Then either:
-   - **Screen:** ask the human to open the Deepdock client on that PC. Under "Client einrichten"
-     (Set up the client) it shows "Ihr Verbindungscode" (Your connection code), six characters such
+   - **Screen:** ask the human to open the Deepdock client on that PC. Its home screen shows
+     "Diesen PC mit <Partner> verbinden" / "Connect this PC to <partner>" (the client follows the
+     Windows display language or the user's choice) with a six-character code such
      as `K7Q-4MX`. Ask them for the code.
    - **Shell:** only if you have an administrator shell on that test PC, read the code there with
      `--admin pairing-code`
@@ -64,9 +65,9 @@ Never guess a field, a value or a code that the docs do not state.
 3. **Set up its access, then check it.** A paired device runs nothing until its database access is
    set up. This is a one-time step on the PC, with a Windows administrator's approval, and it can
    restart the program's database.
-   - **Screen:** tell the human: "In the Deepdock client, click **Zugang einrichten** (Set up
-     access). Read the notice, close the program on every workstation, tick that it is closed,
-     click **Weiter** (Continue) and confirm the Windows administrator prompt."
+   - **Screen:** tell the human: "In the Deepdock client, click **Zugang einrichten** / **Set up
+     access**. Read the notice, close the program on every workstation, tick that it is closed,
+     click **Weiter** / **Continue** and confirm the Windows administrator prompt."
    - **Shell** (test PC only): `--admin consent <system> --json`, show the human the notice and say
      that the database may restart, ask that the program is closed on every workstation and wait
      for their yes, then `--admin setup <system> <hash>`
