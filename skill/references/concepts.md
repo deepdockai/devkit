@@ -37,10 +37,7 @@ identified by a UUID (`id`), carries a `label`, `hostname`, `os`, `clientVersion
 
 ## System
 
-A program on the device that Deepdock has made reachable, named by a slug such as `example-erp`. Each
-has a display `label` (may be `null`), a `version` the device reported (may be absent), a `status`, and actions.
-`GET /v1/devices/{deviceId}/systems` is a live call to the device, so it can answer
-`device_offline`.
+Run `deepdock docs "systems on a device"` for what a system is and how to read it live (`GET /v1/devices/{deviceId}/systems`, which answers `device_offline` when the PC is off).
 
 ### Every status value and what it means for you
 
@@ -77,22 +74,7 @@ Switch on these values; any value you do not know is shown as it is.
 
 ## Action
 
-One deterministic, validated operation on a system: for example search customers by surname prefix,
-create a note, update a note's text. Deepdock builds and verifies each action before
-offering it; it then runs the same way every time. Actions are
-**assigned** to your organisation by Deepdock, so the set you can call is yours, not the whole
-catalogue.
-
-- Every action takes a flat JSON body; its `operation` says what it does: `POST` for a read or a
-  create, `PATCH` for an update.
-- A **read** also pages with `limit` and `cursor` in the body.
-- A **write** is a `create` (answers `201`) or an `update` (answers `200`), and needs an
-  `Idempotency-Key` header.
-- A write **either fully applies or not**: Deepdock checks the result before confirming, and if the check fails it saves nothing
-  and pauses the action (`409 readback_failed`).
-- `GET /v1/devices/{deviceId}/systems` shows for each action whether a fresh call would be admitted:
-  `available` is `true`, `false` with the refusal `reason`, or `null` (unknown). A paused action
-  also carries `pause` with its `reason` and `pausedAt`.
+Run `deepdock docs "what is an action"` for what an action is, its methods and answers, and how availability reads. `deepdock docs action <system>/<action>` prints one action's contract.
 
 ## Pause and incident
 
