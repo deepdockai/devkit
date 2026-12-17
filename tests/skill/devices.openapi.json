@@ -2650,7 +2650,7 @@
               "The device's Deepdock client is too old for this call. Wait for it to update.",
               "the device has not reported its client yet; retry after the Retry-After seconds",
               "internal error; requestId names the request for support",
-              "Deepdock could not confirm that the installed program stores this action's data in the structure it was verified on. Nothing ran. Retry after Deepdock adapts the action.",
+              "Deepdock could not confirm that the installed program still stores this action's data as verified. Nothing was written. Retry after Deepdock adapts the action.",
               "the program is stopped, or was not found where this device expects it on its PC. Start it if stopped. If it is missing, install it there or pair the Deepdock client on the PC where it runs",
               "the program version is outside the range approved for this action, the device could not read it, or the program uses a data layout this action has not been verified for. Nothing was written"
             ]
@@ -3015,7 +3015,7 @@
                               "The device's Deepdock client is too old for this call. Wait for it to update.",
                               "the device has not reported its client yet; retry after the Retry-After seconds",
                               "internal error; requestId names the request for support",
-                              "Deepdock could not confirm that the installed program stores this action's data in the structure it was verified on. Nothing ran. Retry after Deepdock adapts the action.",
+                              "Deepdock could not confirm that the installed program still stores this action's data as verified. Nothing was written. Retry after Deepdock adapts the action.",
                               "the program is stopped, or was not found where this device expects it on its PC. Start it if stopped. If it is missing, install it there or pair the Deepdock client on the PC where it runs",
                               "the program version is outside the range approved for this action, the device could not read it, or the program uses a data layout this action has not been verified for. Nothing was written"
                             ]
@@ -3357,7 +3357,7 @@
               "The program refused the device's sign-in before anything was sent. Renew access on the device and retry.",
               "Two computers connected with the same device identity.",
               "A write did not read back as expected. The action is paused.",
-              "The program changed and the action no longer fits it.",
+              "The program changed and the action no longer fits it, for example a key the action relies on no longer holds.",
               "The program is installed but stopped."
             ]
           },
@@ -3504,7 +3504,7 @@
                         "The device's Deepdock client is too old for this call. Wait for it to update.",
                         "the device has not reported its client yet; retry after the Retry-After seconds",
                         "internal error; requestId names the request for support",
-                        "Deepdock could not confirm that the installed program stores this action's data in the structure it was verified on. Nothing ran. Retry after Deepdock adapts the action.",
+                        "Deepdock could not confirm that the installed program still stores this action's data as verified. Nothing was written. Retry after Deepdock adapts the action.",
                         "the program is stopped, or was not found where this device expects it on its PC. Start it if stopped. If it is missing, install it there or pair the Deepdock client on the PC where it runs",
                         "the program version is outside the range approved for this action, the device could not read it, or the program uses a data layout this action has not been verified for. Nothing was written"
                       ]
@@ -3529,7 +3529,7 @@
                             "The program presented a different certificate. Nothing was sent and the key is free. Confirm it on the device before retrying.",
                             "The program refused the device's sign-in before anything was sent. Renew access on the device and retry.",
                             "A write did not read back as expected. The action is paused.",
-                            "The program changed and the action no longer fits it."
+                            "The program changed and the action no longer fits it, for example a key the action relies on no longer holds."
                           ]
                         }
                       },
@@ -3575,7 +3575,7 @@
                             "The program presented a different certificate. Nothing was sent and the key is free. Confirm it on the device before retrying.",
                             "The program refused the device's sign-in before anything was sent. Renew access on the device and retry.",
                             "A write did not read back as expected. The action is paused.",
-                            "The program changed and the action no longer fits it."
+                            "The program changed and the action no longer fits it, for example a key the action relies on no longer holds."
                           ]
                         }
                       },
@@ -3622,7 +3622,7 @@
                             "The program presented a different certificate. Nothing was sent and the key is free. Confirm it on the device before retrying.",
                             "The program refused the device's sign-in before anything was sent. Renew access on the device and retry.",
                             "A write did not read back as expected. The action is paused.",
-                            "The program changed and the action no longer fits it."
+                            "The program changed and the action no longer fits it, for example a key the action relies on no longer holds."
                           ]
                         }
                       },
