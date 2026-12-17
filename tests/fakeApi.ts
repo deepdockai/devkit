@@ -138,9 +138,9 @@ export const docsFixtures = (): Pick<FakeState, 'docsHits' | 'docsActions'> => (
     },
   ],
   docsActions: {
-    'example-erp/searchCustomers':
-      '# searchCustomers\n\nFinds customers by name.\n\nField `limit`.',
-    'example-erp/createNote': '# createNote\n\nCreates a note on a customer.',
+    // The real shape: a heading, a blank line, the page link, then the sections.
+    'example-erp/searchCustomers': `# searchCustomers\n\nPage: ${DOCS_ORIGIN}/systems/example-erp/searchCustomers\n\nFinds customers by name.\n\n## Inputs\n\nField \`limit\`.`,
+    'example-erp/createNote': `# createNote\n\nPage: ${DOCS_ORIGIN}/systems/example-erp/createNote\n\nCreates a note on a customer.`,
   },
 })
 

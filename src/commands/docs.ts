@@ -9,7 +9,9 @@ import type { Run } from '../program.ts'
 const DEFAULT_TOKENS = 4000
 const MIN_TOKENS = 200
 const MAX_TOKENS = 20000
+// A system filter drops hits after the search, so it asks for the most the API gives.
 const SEARCH_LIMIT = 20
+const SEARCH_LIMIT_FOR_SYSTEM = 60
 const ACTION_NAME = /^[A-Za-z][A-Za-z0-9]{0,99}$/
 
 type Entry = {
@@ -22,7 +24,15 @@ type Entry = {
   action?: { system: string; name: string }
 }
 
-type Section = { kind: string; title: string; url: string; system: string | null; text: string }
+type Section = {
+  kind: string
+  title: string
+  url: string
+  system: string | null
+  text: string
+  /** Action sections only: whether the action's page was read (`false`: the search text stands in). */
+  page?: boolean
+}
 
 // A rough size: one token is about four characters.
 const estimateTokens = (text: string): number => Math.ceil(text.length / 4)
@@ -89,69 +99,81 @@ const toEntries = (
     entries.set(key, {
       kind: hit.kind,
       title: hit.action ? `${hit.action.system} ${hit.action.name}` : hit.title,
-      url: hit.url,
+      // A field hit points at an anchor; the section is the whole action.
+      url: hit.action ? (hit.url.split('#')[0] ?? hit.url) : hit.url,
       system: hitSystem,
-      text: hit.section ?? hit.snippet,
+      text: hit.section || hit.snippet,
       action: hit.action,
     })
   }
   return [...entries.values()]
 }
 
-const cutToBudget = (text: string, tokens: number): string => {
-  if (estimateTokens(text) <= tokens) return text
-  const head = text.slice(0, tokens * 4)
+const SEPARATOR = '\n\n---\n\n'
+const HEADING = /^#{1,6} /
+// The real action Markdown: a heading, a blank line, then its own page link.
+const PAGE_LINE = /^((?:#{1,6} [^\n]*\n\n)?)Page: [^\n]*\n*/
+
+/** The lines above a section's text: its own heading stands in for the title when it has one. */
+const headOf = (section: Section): string =>
+  `${HEADING.test(section.text) ? '' : `## ${section.title}\n`}Source: ${section.url}\n\n`
+
+const renderSections = (sections: Section[]): string =>
+  sections.map((section) => `${headOf(section)}${section.text}`).join(SEPARATOR)
+
+const cutToBudget = (section: Section, tokens: number): Section => {
+  const room = tokens * 4
+  if (headOf(section).length + section.text.length <= room) return section
+  const marker = `[cut at --tokens ${tokens}]`
+  const head = section.text.slice(0, Math.max(0, room - headOf(section).length - marker.length - 1))
   const lineBreak = head.lastIndexOf('\n')
-  return `${(lineBreak > 0 ? head.slice(0, lineBreak) : head).trimEnd()}\n[cut at --tokens ${tokens}]`
+  const kept = (lineBreak > 0 ? head.slice(0, lineBreak) : head).trimEnd()
+  return { ...section, text: `${kept}\n${marker}` }
 }
 
 /** The entry with its full text: an action entry reads its page, and keeps the hit's text if the page is gone. */
 const fill = async (ctx: Ctx, entry: Entry): Promise<Section> => {
   const { action } = entry
-  const section = (text: string, url: string): Section => ({
+  const section = (text: string, url: string, page?: boolean): Section => ({
     kind: entry.kind,
     title: stripControl(entry.title),
     url: stripControl(url),
     system: entry.system,
     text: stripControlKeepLines(text),
+    ...(page === undefined ? {} : { page }),
   })
   if (!action) return section(entry.text, entry.url)
   try {
     const { page } = await fetchAction(ctx, action.system, action.name)
-    return section(page.markdown, page.url)
+    return section(page.markdown.replace(PAGE_LINE, '$1'), page.url, true)
   } catch (error) {
-    if (error instanceof CliError && error.code === 'not_found')
-      return section(entry.text, entry.url)
-    throw error
+    if (!(error instanceof CliError) || error.code !== 'not_found') throw error
+    ctx.note(
+      `Warning: the page of ${action.system}/${action.name} was not found; showing the search snippet only.`,
+    )
+    return section(entry.text, entry.url, false)
   }
 }
 
-/** Fills the budget in rank order. The first section is always shown, cut if it alone is too long. */
+/**
+ * Fills the budget in rank order, counting the rendered text (headings, links, separators). The
+ * first section is always shown, cut if it alone is too long.
+ */
 const fillBudget = async (ctx: Ctx, entries: Entry[], tokens: number): Promise<Section[]> => {
   const sections: Section[] = []
-  let used = 0
   for (const entry of entries) {
     // Nothing more can fit, so an action's page is not fetched for it.
-    if (sections.length > 0 && used >= tokens) break
+    if (sections.length > 0 && estimateTokens(renderSections(sections)) >= tokens) break
     const filled = await fill(ctx, entry)
     if (sections.length === 0) {
-      const text = cutToBudget(filled.text, tokens)
-      sections.push({ ...filled, text })
-      used = estimateTokens(text)
+      sections.push(cutToBudget(filled, tokens))
       continue
     }
-    const cost = estimateTokens(filled.text)
-    if (used + cost > tokens) break
+    if (estimateTokens(renderSections([...sections, filled])) > tokens) break
     sections.push(filled)
-    used += cost
   }
   return sections
 }
-
-const renderSections = (sections: Section[]): string =>
-  sections
-    .map((section) => `## ${section.title}\nSource: ${section.url}\n\n${section.text}`)
-    .join('\n\n')
 
 export const registerDocs = (program: Command, run: Run): void => {
   const docs = program
@@ -179,7 +201,10 @@ export const registerDocs = (program: Command, run: Run): void => {
         }
         const system = options.system === undefined ? undefined : systemArg(options.system)
         const tokens = tokensArg(options.tokens)
-        const query = new URLSearchParams({ q: question, limit: String(SEARCH_LIMIT) })
+        const query = new URLSearchParams({
+          q: question,
+          limit: String(system === undefined ? SEARCH_LIMIT : SEARCH_LIMIT_FOR_SYSTEM),
+        })
         const response = await ctx.callInOrg({
           method: 'GET',
           path: `/partner/docs/search?${query.toString()}`,

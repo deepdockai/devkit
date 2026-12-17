@@ -53,50 +53,57 @@ describe('docs', () => {
     expect(outcome.code).toBe(0)
     expect(outcome.stdout).toBe(
       [
-        '## Paging a read',
-        `Source: ${DOCS_ORIGIN}/guides/paging`,
-        '',
-        '## Paging a read',
-        '',
-        'Send `limit` and `cursor` in the body.',
-        '',
-        '## example-erp searchCustomers',
-        `Source: ${DOCS_ORIGIN}/systems/example-erp/searchCustomers`,
-        '',
-        '# searchCustomers',
-        '',
-        'Finds customers by name.',
-        '',
-        'Field `limit`.',
-        '',
-        '## Error codes',
-        `Source: ${DOCS_ORIGIN}/reference/errors`,
-        '',
-        '## Error codes',
-        '',
-        'Switch on `code`, never on `message`.',
-        '',
-        '## Device endpoints',
-        `Source: ${DOCS_ORIGIN}/reference/devices`,
-        '',
-        'List and read the paired devices.',
-        '',
-        '## example-erp createNote',
-        `Source: ${DOCS_ORIGIN}/systems/example-erp/createNote`,
-        '',
-        '# createNote',
-        '',
-        'Creates a note on a customer.',
-        '',
-        '## Notes in Other ERP',
-        `Source: ${DOCS_ORIGIN}/guides/other-erp-notes`,
-        '',
-        '## Notes in Other ERP',
-        '',
-        'A note needs an open case.',
-        '',
-      ].join('\n'),
+        [
+          `Source: ${DOCS_ORIGIN}/guides/paging`,
+          '',
+          '## Paging a read',
+          '',
+          'Send `limit` and `cursor` in the body.',
+        ],
+        [
+          `Source: ${DOCS_ORIGIN}/systems/example-erp/searchCustomers`,
+          '',
+          '# searchCustomers',
+          '',
+          'Finds customers by name.',
+          '',
+          '## Inputs',
+          '',
+          'Field `limit`.',
+        ],
+        [
+          `Source: ${DOCS_ORIGIN}/reference/errors`,
+          '',
+          '## Error codes',
+          '',
+          'Switch on `code`, never on `message`.',
+        ],
+        [
+          '## Device endpoints',
+          `Source: ${DOCS_ORIGIN}/reference/devices`,
+          '',
+          'List and read the paired devices.',
+        ],
+        [
+          `Source: ${DOCS_ORIGIN}/systems/example-erp/createNote`,
+          '',
+          '# createNote',
+          '',
+          'Creates a note on a customer.',
+        ],
+        [
+          `Source: ${DOCS_ORIGIN}/guides/other-erp-notes`,
+          '',
+          '## Notes in Other ERP',
+          '',
+          'A note needs an open case.',
+        ],
+      ]
+        .map((block) => block.join('\n'))
+        .join('\n\n---\n\n')
+        .concat('\n'),
     )
+    expect(outcome.stdout).not.toContain('Page:')
     expect(outcome.stderr).toContain('muster-it')
     expect(docsRequests()[0]).toBe('/partner/docs/search?q=how+do+I+page&limit=20')
   })
@@ -111,6 +118,39 @@ describe('docs', () => {
     const outcome = await docs(['notes', '--system', 'example-erp', '--json'])
     const titles = JSON.parse(outcome.stdout).data.sections.map((s: { title: string }) => s.title)
     expect(titles).toEqual(['example-erp searchCustomers', 'example-erp createNote'])
+  })
+
+  it('asks the search for 60 hits with --system and for 20 without', async () => {
+    await docs(['notes', '--system', 'example-erp'])
+    await docs(['notes'])
+    expect(docsRequests().filter((path) => path.startsWith('/partner/docs/search'))).toEqual([
+      '/partner/docs/search?q=notes&limit=60',
+      '/partner/docs/search?q=notes&limit=20',
+    ])
+  })
+
+  it('filters an action hit without a system by the system of its action', async () => {
+    api.state.docsHits = [
+      { ...actionHit('createNote'), system: null },
+      { ...actionHit('createNote', 'other-erp'), system: null },
+    ]
+    const outcome = await docs(['notes', '--system', 'example-erp', '--json'])
+    expect(JSON.parse(outcome.stdout).data.sections).toMatchObject([
+      { title: 'example-erp createNote', system: 'example-erp' },
+    ])
+  })
+
+  it('removes escape and carriage-return characters and keeps line breaks', async () => {
+    api.state.docsHits = [guide('Ansi', 'Line one\u001b[2J\r\nLine two')]
+    const outcome = await docs(['ansi', '--json'])
+    expect(JSON.parse(outcome.stdout).data.sections[0].text).toBe('Line one[2J\nLine two')
+    expect(outcome.stdout).not.toContain('\\u001b')
+  })
+
+  it('falls back to the snippet for an empty section', async () => {
+    api.state.docsHits = [guide('Empty', '')]
+    const outcome = await docs(['empty', '--json'])
+    expect(JSON.parse(outcome.stdout).data.sections[0].text).toBe('About Empty.')
   })
 
   it('answers --json as query and sections with the request id', async () => {
@@ -135,7 +175,8 @@ describe('docs', () => {
       title: 'example-erp searchCustomers',
       url: `${DOCS_ORIGIN}/systems/example-erp/searchCustomers`,
       system: 'example-erp',
-      text: '# searchCustomers\n\nFinds customers by name.\n\nField `limit`.',
+      text: '# searchCustomers\n\nFinds customers by name.\n\n## Inputs\n\nField `limit`.',
+      page: true,
     })
   })
 
@@ -145,10 +186,11 @@ describe('docs', () => {
     const outcome = await docs(['long', '--tokens', '200', '--json'])
     const { sections } = JSON.parse(outcome.stdout).data
     expect(sections).toHaveLength(1)
-    // 200 tokens are 800 characters; 15 whole lines of 50 characters and their breaks fit.
-    expect(sections[0].text).toBe(
-      `${Array.from({ length: 15 }, () => line).join('\n')}\n[cut at --tokens 200]`,
-    )
+    // 200 tokens are 800 characters. The block carries its header (55 characters) and the marker
+    // (21 characters and a line break), so 723 characters of text remain: 14 whole lines.
+    const text: string = sections[0].text
+    expect(text).toBe(`${Array.from({ length: 14 }, () => line).join('\n')}\n[cut at --tokens 200]`)
+    expect(`## Long\nSource: ${sections[0].url}\n\n${text}`.length).toBeLessThanOrEqual(800)
   })
 
   it('stops at the first later entry that does not fit, even if a smaller one follows', async () => {
@@ -164,7 +206,7 @@ describe('docs', () => {
 
   it('keeps every entry that fits within --tokens', async () => {
     api.state.docsHits = [guide('First', textOf(250)), guide('Second', textOf(350))]
-    const outcome = await docs(['q', '--tokens', '600', '--json'])
+    const outcome = await docs(['q', '--tokens', '700', '--json'])
     const titles = JSON.parse(outcome.stdout).data.sections.map((s: { title: string }) => s.title)
     expect(titles).toEqual(['First', 'Second'])
   })
@@ -191,10 +233,19 @@ describe('docs', () => {
     ])
   })
 
-  it('shows the hit text when the action page is not found', async () => {
-    api.state.docsHits = [actionHit('gone')]
+  it('shows the hit text, says so on stderr and marks the section when the action page is gone', async () => {
+    api.state.docsHits = [
+      {
+        ...actionHit('gone'),
+        url: `${DOCS_ORIGIN}/systems/example-erp/gone#limit`,
+        field: { name: 'limit', path: 'limit', role: 'input', type: 'integer', required: false },
+      },
+    ]
     const outcome = await docs(['gone', '--json'])
     expect(outcome.code).toBe(0)
+    expect(outcome.stderr).toContain(
+      'Warning: the page of example-erp/gone was not found; showing the search snippet only.',
+    )
     expect(JSON.parse(outcome.stdout).data.sections).toEqual([
       {
         kind: 'action',
@@ -202,8 +253,11 @@ describe('docs', () => {
         url: `${DOCS_ORIGIN}/systems/example-erp/gone`,
         system: 'example-erp',
         text: 'About gone.',
+        page: false,
       },
     ])
+    const human = await docs(['gone'])
+    expect(human.stdout).toContain(`Source: ${DOCS_ORIGIN}/systems/example-erp/gone\n`)
   })
 
   it('says so and exits 0 when nothing matches', async () => {
@@ -254,7 +308,9 @@ describe('docs action', () => {
   it('prints the contract as bare Markdown', async () => {
     const outcome = await docs(['action', 'example-erp/searchCustomers'])
     expect(outcome.code).toBe(0)
-    expect(outcome.stdout).toBe('# searchCustomers\n\nFinds customers by name.\n\nField `limit`.\n')
+    expect(outcome.stdout).toBe(
+      `# searchCustomers\n\nPage: ${DOCS_ORIGIN}/systems/example-erp/searchCustomers\n\nFinds customers by name.\n\n## Inputs\n\nField \`limit\`.\n`,
+    )
     expect(docsRequests()).toEqual(['/partner/docs/actions/example-erp/searchCustomers'])
   })
 
@@ -264,7 +320,7 @@ describe('docs action', () => {
       system: 'example-erp',
       action: 'createNote',
       url: `${DOCS_ORIGIN}/systems/example-erp/createNote`,
-      markdown: '# createNote\n\nCreates a note on a customer.',
+      markdown: `# createNote\n\nPage: ${DOCS_ORIGIN}/systems/example-erp/createNote\n\nCreates a note on a customer.`,
     })
   })
 
