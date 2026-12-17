@@ -5,26 +5,20 @@ refused with `400 invalid_request`. A read ignores the header.
 
 ## The key
 
-- 8 to 128 characters from `A-Z a-z 0-9 _ -`.
+Run `deepdock docs "idempotency key"` for the key's format, how long it is kept, that it is per
+device, and which refused writes free it.
+
 - **One key per intended write.** Derive it from your own business event (an order id, a form
   submission id, a job id plus the action name), or generate a UUID and persist it with the pending
   write before sending. The key must survive a crash of your process, or a restart will write twice.
 - **The same key for every retry of that write.** Never regenerate it on retry.
-- Keys are remembered **per device**. The same key on another device is a different write.
-- A successful key is remembered for at least 7 days.
-- A write that was refused before anything was written (`invalid_input`, `target_rejected`, an
-  action-specific 422 such as `unknown_author`, `not_found`) or not saved (`readback_failed`) frees its
-  key: you may retry with the same key. After changing the input, use a new key; the old one may
-  still be remembered with the old input. `idempotency_conflict` does **not** free a key.
+- After changing the input, use a new key; the old one may still be remembered with the old input.
+  `idempotency_conflict` does **not** free a key.
 
 ## What a repeat answers
 
-| Situation | Answer |
-|---|---|
-| same key, same input, earlier write succeeded | `200` with the original `data` and `Idempotent-Replayed: true`; nothing written again |
-| same key, different input | `409 idempotency_conflict` |
-| same key, the earlier write is still running | `409 idempotency_conflict`; wait, then retry with the same key and input |
-| same key, the earlier write's outcome is unknown | `409 idempotency_conflict`; the key stays blocked |
+Run `deepdock docs "idempotency replay conflict"` for what a repeat answers: the stored result as a
+`200` with `Idempotent-Replayed: true`, or `409 idempotency_conflict`.
 
 The three `idempotency_conflict` causes share one code and `message` is not to be parsed. One rule
 covers all three: retry with the same key and the same input a bounded number of times with
