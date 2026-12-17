@@ -97,8 +97,9 @@ reason:
   (renew the sign-in, confirm the certificate), and the action resumes by itself.
 - `system_stopped` (calls answer `503 system_unavailable`) and `access_missing` pause nothing and
   close by themselves once the program runs and `access` is `ok`.
-- `duplicate_identity` (two PCs share one device identity) has nothing to retry; a person shuts the
-  copy down.
+- `duplicate_identity` (two PCs share one device identity) has nothing to retry: a person shuts the
+  copy down, and calls work again about five minutes later. The incident stays open until the device
+  is revoked or goes inactive, or Deepdock closes it.
 
 A program that is not installed opens no incident.
 

@@ -142,8 +142,8 @@ Run `deepdock docs "invalid request action call"` for the request errors an acti
 
 ## Timeouts and latency
 
-Run `deepdock docs "limits"` for the per-device limits, the waits, `503 target_busy`,
-`408 body_timeout` and the client timeout to set (at least 45 seconds).
+Run `deepdock docs "limits"` for the per-device limits, the waits, `503 target_busy` and the
+client timeout to set (at least 45 seconds).
 
 - Every action call is sent to the customer's PC and run there. Expect a read to take from a few
   hundred milliseconds to a few seconds; a write about the same plus its verification. Run calls
@@ -166,7 +166,7 @@ Run `deepdock docs "limits"` before you size retries or batch calls; a retried w
 | `Idempotent-Replayed: true` | a write's `200` | the stored result of an earlier run; nothing written again |
 | `Allow` | `405 invalid_request` | the action's one method: `POST` for a read or create, `PATCH` for an update, `DELETE` for a delete |
 | `WWW-Authenticate: Bearer` | `401` | the key was refused |
-| `Retry-After` | `429` | seconds to wait, when present |
+| `Retry-After` | `429`, `503` | seconds to wait, when present |
 
 ## The envelope
 
