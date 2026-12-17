@@ -99,9 +99,12 @@ Pairing answers:
 
 | Code | Status | Do |
 |---|---|---|
-| `invalid_request` | 400 | the code is malformed; fix the input |
-| `pairing_code_invalid` | 404 | unknown, expired, replaced, already used, or the device is offline; ask for a fresh code |
+| `invalid_request` | 400 | the body is malformed, names a key twice, or the code is malformed; fix the input |
+| `pairing_code_invalid` | 404 | the code is unknown, expired, replaced, already used, or the device is offline; ask for a fresh code |
+| `device_not_found` | 404 | the device was released meanwhile; read the code again and pair again |
+| `body_timeout` | 408 | Deepdock timed out reading the pairing request body; send the request again |
 | `other_partner_build` | 409 | the device runs another partner's branded client; only that partner can pair it |
+| `payload_too_large` | 413 | the body is over the limit; send less |
 | `rate_limited` | 429 | more than 5 failed pairing attempts in 60 seconds with this key; wait up to a minute |
 | `temporarily_unavailable` | 503 | a short outage at Deepdock; retry after `Retry-After` |
 
