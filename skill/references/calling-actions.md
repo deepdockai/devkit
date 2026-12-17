@@ -176,5 +176,6 @@ type Err = { error: { code: string; message: string; requestId: string; systems?
 ```
 
 Every error body carries a `requestId`: give it to Deepdock support. `systems` comes with
-`system_not_on_device`: the systems this device reported or you were assigned. Unwrap once in one
+`system_not_on_device`: the system names a call on this device can use, the systems it reports and
+the systems your organisation has actions in. Unwrap once in one
 place; never read `message` in code paths, only show it or log it.

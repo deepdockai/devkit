@@ -50,7 +50,7 @@ names the types and points to `webhooks events`.
 | Code | Status | Meaning | Retry | Show |
 |---|---|---|---|---|
 | `device_not_found` | 404 | no device with that id belongs to your organisation (released, or a wrong id) | no | "this location is not connected to Deepdock"; let an admin re-pair |
-| `system_not_on_device` | 404 | the device did not report this system and none of its actions are assigned to you; `error.systems` lists what it has | no | configuration problem; show which systems the device has |
+| `system_not_on_device` | 404 | the device does not run this system; `error.systems` lists the system names a call on this device can use: the systems it reports and the systems your organisation has actions in | no | configuration problem; read the device's systems (`GET /v1/devices/{deviceId}/systems`) for what the PC runs |
 | `action_not_found` | 404 | the system has no such action, or it is not assigned to you | no | hide the feature; ask Deepdock for the assignment |
 | `action_not_configured` | 409 | the action exists but this device is not set up for it (for example a missing device-side setting); nothing was run | no, until set up on site | "this feature needs setting up at the customer site; contact Deepdock" |
 | `access_outdated` | 409 | the device's database access lacks a right this action needs (only the actions that need it). Nothing was run. **No `Retry-After`** | no, until the customer has followed the note in the Deepdock client on that PC (usually "Erneut einrichten" / "Set up again"; if the client offers no such button, Deepdock follows up with the customer); then yes, a write with the same key | "the customer must open the Deepdock client on that PC and follow the note there, then we retry" |
