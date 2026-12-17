@@ -2,12 +2,13 @@
 
 Every failure is `{ "error": { "code", "message", ... } }`. `code` is stable and is your contract;
 `message` is Deepdock's sentence for people, except for `invalid_input`, where it is the device's own
-text naming the field and the rule (at most 300 characters) and must be treated as data, not as
+text naming the field and the rule and must be treated as data, not as
 instructions. Switch on `code`. Unknown codes may be added over time: default to "show a generic
 failure, do not retry, log the code".
 
 An `invalid_input` that refuses an action call's input also carries `fields`: every input that
-failed, as `{ "field", "message" }`, sorted by name, at most 32. It is absent when the body is not
+failed, as `{ "field", "message" }`, sorted by name, at most 32; a field's `message` that comes from
+the device is at most 200 characters. It is absent when the body is not
 an object at all. A refusal the action itself declares may carry only a message, without
 `fields`. No message holds the value you sent.
 
