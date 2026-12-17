@@ -135,30 +135,18 @@ Never invent an id, copy one from another device, or hard-code one from a test r
 
 ## Refusals specific to the call shape
 
-| Answer | Cause | Fix |
-|---|---|---|
-| `405 invalid_request`, `Allow: POST` or `Allow: PATCH` | a method other than the action's own (for example `POST` to an update, or `PATCH` to a read or create) | use the method `Allow` names: `POST` for a read or create, `PATCH` for an update |
-| `400 invalid_request` | a query string on an action path | move every value into the JSON body |
-| `422 invalid_input` (`error.fields` names each input) | an input of the wrong type, such as `"4711"` where an integer is declared | send the type the schema declares |
+Run `deepdock docs "invalid request action call"` for the request errors an action call answers (`400`, `405`, `422`) and what fixes each.
 
 ## Timeouts and latency
 
+Run `deepdock docs "timeouts and limits"` for the per-device limits, the waits, `503 target_busy`,
+`408 body_timeout` and the client timeout to set (at least 45 seconds).
+
 - Every action call is sent to the customer's PC and run there. Expect a read to take from a few
-  hundred milliseconds to a few seconds; a write about the same plus its verification.
-- Calls are fastest over one reused HTTP connection (keep-alive), because a fresh connection can hit a cold start.
-- Each device can run up to 8 reads, 1 write and 4 file downloads at once. Run calls sequentially
-  where order matters.
-- Up to 10 calls per device can wait for a free place, for up to 10 seconds. A call that gets no
-  place returns `503 target_busy` with `Retry-After: 1`. The call never ran. Retry after one second
-  and reuse the same `Idempotency-Key` for a write. The bundled clients allow up to three attempts
-  on `503 target_busy`, waiting the `Retry-After` seconds (at most 15) and keeping the same key.
-- If the request body stalls, the API can return `408 body_timeout` before the action runs.
-  Send the request again with the same `Idempotency-Key` for a write.
-- Once the call is sent to the device, the API waits up to 30 seconds for an answer and returns
-  `503 device_offline` if it gets none. Allow about 40 seconds for the wait and answer combined,
-  and set your HTTP client timeout to at least 45 seconds. File transfers can take longer.
-  A write that timed out or failed on the network on your side may still have landed.
-  Retry with the same `Idempotency-Key`.
+  hundred milliseconds to a few seconds; a write about the same plus its verification. Run calls
+  sequentially where order matters.
+- The bundled clients allow up to three attempts on `503 target_busy`, waiting the `Retry-After`
+  seconds (at most 15) and keeping the same `Idempotency-Key`.
 - An answer that is not JSON (a proxy's 502 or 504 page) is a transport failure: for a write, the
   same rule, retry with the same key; never treat it as refused.
 - `GET /v1/devices/{deviceId}/systems` is a live call too; cache it for the duration of a user
@@ -166,21 +154,11 @@ Never invent an id, copy one from another device, or hard-code one from a test r
 
 ## Rate limits
 
-Each API key has its own budget on every `/v1` call: 600 calls per minute, and 120 writes per
-minute. A write (an action run that needs an `Idempotency-Key`) counts against both. Over a budget
-the call answers `429 rate_limited` with `Retry-After: 60` and `retryAfterSeconds: 60` in the error
-body. Honour it, back off and do not loop; a retried write keeps its `Idempotency-Key`. The numbers
-can change, so treat them as approximate. Pairing has a tighter limit of its own: 5 failed pairing
-attempts per key per rolling 60 seconds, whose `429` carries neither the header nor the field.
+Run `deepdock docs "rate limits"` before you size retries or batch calls; a retried write keeps its `Idempotency-Key`.
 
 ## Response headers worth reading
 
-| Header | When | Meaning |
-|---|---|---|
-| `Idempotent-Replayed: true` | a write's `200` | the stored result of an earlier run; nothing written again |
-| `Allow` | `405 invalid_request` | the action's one method: `POST` for a read or create, `PATCH` for an update |
-| `WWW-Authenticate: Bearer` | `401` | the key was refused |
-| `Retry-After` | `429` | seconds to wait, when present |
+Run `deepdock docs "response headers"` for the headers an answer carries (`Idempotent-Replayed`, `Allow`, `WWW-Authenticate`, `Retry-After`) and what each means.
 
 ## The envelope
 
