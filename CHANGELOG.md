@@ -1,5 +1,18 @@
 # Changelog
 
+## 2.0.10
+
+- The skill describes `access_missing` and `action_not_configured` as the API now answers them. No
+  field, type, status, code or exit code changes.
+- `access_missing`: the device's access to the program is gone or was refused. Nothing ran. The
+  Deepdock client on that PC shows the customer what to do; where it shows nothing, Deepdock
+  restores the access. The skill no longer says the customer sets up the access again ("Erneut
+  einrichten"): the `access_missing` rows of `errors.md`, `concepts.md` and `cli.md`, the `missing`
+  and `password_missing` rows of `access`, the `wait-setup` note and the access check in `SKILL.md`
+  follow.
+- `action_not_configured` reads "this device is not set up for this action", without "yet".
+- Copy the skill again.
+
 ## 2.0.9
 
 - Refresh the device API pin for reworded descriptions. No field, type, status, code or parameter

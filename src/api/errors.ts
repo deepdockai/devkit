@@ -88,7 +88,7 @@ export const EXIT_CODES: Record<ApiErrorCode | PartnerApiCode | CliCode, ExitCod
   action_paused: 3,
   access_outdated: 3,
   access_missing: 3,
-  // Like access_missing: a person at the customer renews the login or confirms the certificate.
+  // Like access_missing: the access must be fixed on the customer's side (renew the login, confirm the certificate).
   credentials_rejected: 3,
   certificate_changed: 3,
   system_unavailable: 3,
