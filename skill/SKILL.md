@@ -126,7 +126,7 @@ Never guess a field, a value or a code that the docs do not state.
   land. [references/idempotency.md](references/idempotency.md).
 - **Errors.** Every `/v1` code, whether to retry, and what to show the user:
   [references/errors.md](references/errors.md). Switch on `code`, never on `message`.
-- **Timeouts.** Run `deepdock docs "timeouts and limits"` before you set a client timeout. A write
+- **Timeouts.** Run `deepdock docs "limits"` before you set a client timeout. A write
   that times out or fails on the network is retried with the same key, as for `device_offline`.
   [Per-device limits and retries](references/calling-actions.md#timeouts-and-latency).
 - **Test data only.** Test against a demo device with invented, marked data: a `TEST-DEEPDOCK-`

@@ -74,7 +74,7 @@ Switch on these values; any value you do not know is shown as it is.
 
 ## Action
 
-Run `deepdock docs "what is an action"` for what an action is, its methods and answers, and how availability reads. `deepdock docs action <system>/<action>` prints one action's contract.
+Run `deepdock docs "what an action is"` for what an action is and its methods, and `deepdock docs "action availability"` for how availability reads. `deepdock docs action <system>/<action>` prints one action's contract.
 
 ## Pause and incident
 
@@ -86,12 +86,21 @@ the action expects:
 | `structure_changed` | `503 action_paused` | the system changed (for example a vendor update); Deepdock reviews and resumes |
 | `readback_failed` | that call `409 readback_failed`, later calls `503 action_paused` | a write's result did not match, so nothing was saved |
 
-An **incident** (`GET /v1/incidents`) is the record of a pause or of a lost access. The reasons a partner
-sees are `structure_changed`, `readback_failed`, `system_stopped`, `access_missing`,
-`duplicate_identity`, `credentials_rejected` and `certificate_changed`. Only Deepdock lifts a pause;
-staff at the customer's site see that an action is paused but cannot resume it; there is no partner
-call to resume. A stopped system (`system_stopped`, calls answer `503 system_unavailable`) needs no
-resume: its incident closes once the program runs. A program that is not installed opens no incident.
+An **incident** (`GET /v1/incidents`) is the record of a pause or of a problem on the device. The reasons a
+partner sees are `structure_changed`, `readback_failed`, `system_stopped`, `access_missing`,
+`duplicate_identity`, `credentials_rejected` and `certificate_changed`. Who ends it depends on the
+reason:
+
+- Deepdock lifts a `structure_changed` or `readback_failed` pause. Staff at the customer's site see
+  that the action is paused but cannot resume it, and there is no partner call to resume it.
+- The customer settles `credentials_rejected` and `certificate_changed` in the Deepdock client
+  (renew the sign-in, confirm the certificate), and the action resumes by itself.
+- `system_stopped` (calls answer `503 system_unavailable`) and `access_missing` pause nothing and
+  close by themselves once the program runs and `access` is `ok`.
+- `duplicate_identity` (two PCs share one device identity) has nothing to retry; a person shuts the
+  copy down.
+
+A program that is not installed opens no incident.
 
 An incident has `id`, `system`, `programVersion` (the version of the vendor's program its devices
 run, `null` when they reported none), `action` (`null` for a system-level incident), `reason`,

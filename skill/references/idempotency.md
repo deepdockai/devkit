@@ -20,7 +20,8 @@ device, and which refused writes free it.
 Run `deepdock docs "idempotency replay conflict"` for what a repeat answers: the stored result as a
 `200` with `Idempotent-Replayed: true`, or `409 idempotency_conflict`.
 
-The three `idempotency_conflict` causes share one code and `message` is not to be parsed. One rule
+The three `idempotency_conflict` causes (a different input under the same key, a write that is
+still running, and an unknown outcome) share one code and `message` is not to be parsed. One rule
 covers all three: retry with the same key and the same input a bounded number of times with
 backoff (a running write finishes within seconds); if it still conflicts, treat it as
 `outcome_unknown` below.

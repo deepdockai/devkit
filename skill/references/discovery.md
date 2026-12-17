@@ -51,7 +51,11 @@ assigned a subset. Write code only for actions that appear in both the document 
 
 ## The action index
 
-Run `deepdock docs "action index"` for the index's fields, what it filters and the `file: true` marker. `deepdock actions list <deviceId> <system>` prints it for one device. Use it at runtime to confirm an action exists before offering it in your UI, or to validate input client-side before sending.
+`GET /v1/devices/{deviceId}/systems/{system}/actions` answers
+`{ data: [ { name, operation, method, description, input, output } ] }`, filtered to your assigned
+actions (each entry also carries `available` and `reason`), with the same JSON Schemas the OpenAPI
+document carries. A file action also carries `file: true`. `deepdock actions list <deviceId> <system>`
+prints it for one device. Use it at runtime to confirm an action exists before offering it in your UI, or to validate input client-side before sending.
 
 ## The device's systems
 

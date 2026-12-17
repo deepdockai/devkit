@@ -51,9 +51,9 @@ curl -X POST "$BASE/v1/devices/$DEVICE/systems/example-erp/actions/searchCustome
   non-numeric values arrive as text in the system's own format (the schema and description say
   which); numbers as JSON numbers.
 - A search input states its match rule in its description ("Prefix match." or "Contains match.")
-  and what a blank value means. The OpenAPI document carries it with the input: read it there, or
-  run `deepdock docs "search match rule"`, and design your search UI around it rather than
-  filtering client-side.
+  and what a blank value means. The OpenAPI document carries it with the input: read it in the input's
+  description in the OpenAPI document, and design your search UI around it rather than filtering
+  client-side.
 
 ### File actions
 
@@ -102,6 +102,8 @@ curl -X POST "$BASE/v1/devices/$DEVICE/systems/example-erp/actions/createNote" \
 - The returned id is the system's own id (for example `noteId`). Store it as the system gave it;
   do not predict or re-key it. Result field types come from each action's own output schema: do not
   reuse one action's result type for another.
+- A delete answers `200` with the removed record's key, or `404 not_found` when the record is not
+  there.
 - A system may log an update in its own change log, and the system's docs say when. Do not
   "update" to no-op.
 
@@ -140,7 +142,7 @@ Run `deepdock docs "invalid request action call"` for the request errors an acti
 
 ## Timeouts and latency
 
-Run `deepdock docs "timeouts and limits"` for the per-device limits, the waits, `503 target_busy`,
+Run `deepdock docs "limits"` for the per-device limits, the waits, `503 target_busy`,
 `408 body_timeout` and the client timeout to set (at least 45 seconds).
 
 - Every action call is sent to the customer's PC and run there. Expect a read to take from a few
@@ -155,11 +157,16 @@ Run `deepdock docs "timeouts and limits"` for the per-device limits, the waits, 
 
 ## Rate limits
 
-Run `deepdock docs "rate limits"` before you size retries or batch calls; a retried write keeps its `Idempotency-Key`.
+Run `deepdock docs "limits"` before you size retries or batch calls; a retried write keeps its `Idempotency-Key`.
 
 ## Response headers worth reading
 
-Run `deepdock docs "response headers"` for the headers an answer carries (`Idempotent-Replayed`, `Allow`, `WWW-Authenticate`, `Retry-After`) and what each means.
+| Header | When | Meaning |
+|---|---|---|
+| `Idempotent-Replayed: true` | a write's `200` | the stored result of an earlier run; nothing written again |
+| `Allow` | `405 invalid_request` | the action's one method: `POST` for a read or create, `PATCH` for an update, `DELETE` for a delete |
+| `WWW-Authenticate: Bearer` | `401` | the key was refused |
+| `Retry-After` | `429` | seconds to wait, when present |
 
 ## The envelope
 
