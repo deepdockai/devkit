@@ -2638,9 +2638,9 @@
             ],
             "description": "The refusal code for a fresh call, or null if none.",
             "x-enum-descriptions": [
-              "the database access is gone; the customer sets it up again in the Deepdock client, then retry",
+              "The device's access to the program is gone or was refused. Nothing ran. The Deepdock client on that PC shows the customer what to do; where it shows nothing, Deepdock restores the access.",
               "the device's access needs renewing; ask the customer to open the Deepdock client on that PC and follow the note there, then retry",
-              "the device is not set up for this action yet",
+              "This device is not set up for this action.",
               "the action is paused on this device",
               "The program presented a different certificate. Nothing was sent and the key is free. Confirm it on the device before retrying.",
               "The program refused the device's sign-in before anything was sent. Renew access on the device and retry.",
@@ -2946,7 +2946,7 @@
                   ],
                   "description": "Database access for the system. Null means no access standing is known.",
                   "x-enum-descriptions": [
-                    "The device cannot use its database access: it is gone, refused, or does not reach the system's database. Setting up access again repairs it.",
+                    "The device's access to the program is gone or was refused, or the device cannot reach the system's database. The Deepdock client on that PC shows the customer what to do; where it shows nothing, Deepdock restores the access.",
                     "The customer has yet to set up access or has removed it.",
                     "The device has the database access its actions need.",
                     "Ask the customer to open the Deepdock client on that PC and follow the note there, usually “Set up again”. If the client offers no such button, Deepdock follows up with the customer.",
@@ -3003,9 +3003,9 @@
                             ],
                             "description": "The refusal code for a fresh call, or null if none.",
                             "x-enum-descriptions": [
-                              "the database access is gone; the customer sets it up again in the Deepdock client, then retry",
+                              "The device's access to the program is gone or was refused. Nothing ran. The Deepdock client on that PC shows the customer what to do; where it shows nothing, Deepdock restores the access.",
                               "the device's access needs renewing; ask the customer to open the Deepdock client on that PC and follow the note there, then retry",
-                              "the device is not set up for this action yet",
+                              "This device is not set up for this action.",
                               "the action is paused on this device",
                               "The program presented a different certificate. Nothing was sent and the key is free. Confirm it on the device before retrying.",
                               "The program refused the device's sign-in before anything was sent. Renew access on the device and retry.",
@@ -3352,7 +3352,7 @@
             ],
             "description": "Why the incident opened.",
             "x-enum-descriptions": [
-              "the database access is gone; the customer sets it up again in the Deepdock client, then retry",
+              "The device's access to the program is gone or was refused. Nothing ran. The Deepdock client on that PC shows the customer what to do; where it shows nothing, Deepdock restores the access.",
               "The program presented a different certificate. Nothing was sent and the key is free. Confirm it on the device before retrying.",
               "The program refused the device's sign-in before anything was sent. Renew access on the device and retry.",
               "Two computers connected with the same device identity.",
@@ -3435,7 +3435,7 @@
             ],
             "description": "Database access for the system. Null means no access standing is known.",
             "x-enum-descriptions": [
-              "The device cannot use its database access: it is gone, refused, or does not reach the system's database. Setting up access again repairs it.",
+              "The device's access to the program is gone or was refused, or the device cannot reach the system's database. The Deepdock client on that PC shows the customer what to do; where it shows nothing, Deepdock restores the access.",
               "The customer has yet to set up access or has removed it.",
               "The device has the database access its actions need.",
               "Ask the customer to open the Deepdock client on that PC and follow the note there, usually “Set up again”. If the client offers no such button, Deepdock follows up with the customer.",
@@ -3492,9 +3492,9 @@
                       ],
                       "description": "The refusal code for a fresh call, or null if none.",
                       "x-enum-descriptions": [
-                        "the database access is gone; the customer sets it up again in the Deepdock client, then retry",
+                        "The device's access to the program is gone or was refused. Nothing ran. The Deepdock client on that PC shows the customer what to do; where it shows nothing, Deepdock restores the access.",
                         "the device's access needs renewing; ask the customer to open the Deepdock client on that PC and follow the note there, then retry",
-                        "the device is not set up for this action yet",
+                        "This device is not set up for this action.",
                         "the action is paused on this device",
                         "The program presented a different certificate. Nothing was sent and the key is free. Confirm it on the device before retrying.",
                         "The program refused the device's sign-in before anything was sent. Renew access on the device and retry.",
