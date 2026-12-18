@@ -3642,9 +3642,13 @@
               "type": "object",
               "properties": {
                 "kind": {
-                  "enum": ["database", "http"],
+                  "enum": ["database", "http", "recordStore"],
                   "description": "The connection type.",
-                  "x-enum-descriptions": ["A database connection.", "An HTTP connection."]
+                  "x-enum-descriptions": [
+                    "A database connection.",
+                    "An HTTP connection.",
+                    "A connection to the program’s own data files."
+                  ]
                 },
                 "name": {
                   "type": "string",

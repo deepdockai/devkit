@@ -574,7 +574,7 @@ export interface components {
          * @description The connection type.
          * @enum {unknown}
          */
-        kind: 'database' | 'http'
+        kind: 'database' | 'http' | 'recordStore'
         /** @description The connector name. */
         name: string
       }[]
