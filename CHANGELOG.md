@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.0.11
+
+- Refresh the device API pin: a system's `connectors[].kind` can now be `recordStore` (a
+  connection to the program's own data files), beside `database` and `http`. The API lists it only
+  for a device whose client supports it. No other field, status, code or parameter changes.
+- The bundled TypeScript client types `connectors[].kind` the same way. Copy the skill again.
+
 ## 2.0.10
 
 - The skill describes `access_missing` and `action_not_configured` as the API now answers them. No
