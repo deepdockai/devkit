@@ -24,6 +24,10 @@
   - `error.systems` on `system_not_on_device` lists the systems the device reports and the systems
     your organisation has actions in.
   - A field's `message` from the device is at most 200 characters.
+  - `action_not_found` no longer covers a client that is too old; that answers `409 device_outdated`.
+  - `Retry-After` also comes with `503` answers.
+  - An incident's devices carry `resumeRequestedAt`.
+  - To clean up after a test, use the system's delete action where it has one.
 - Copy the skill again.
 
 ## 2.0.11
