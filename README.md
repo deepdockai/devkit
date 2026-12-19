@@ -25,7 +25,7 @@ Node 22.13 or newer. Installed globally (`npm install -g @deepdockai/cli`) the c
 You need a Deepdock partner organisation and a member account in it; Deepdock sets the
 organisation up with you (get in touch at [deepdock.ai](https://deepdock.ai)). To try things out
 you need a demo device: a Windows machine of your own running the same system as your customers,
-with the Deepdock client installed from `https://api.deepdock.ai/public/client/download` and
+with the Deepdock client installed from `https://api.deepdock.ai/public/client/download/<your slug>` and
 holding only invented, marked data. While unpaired, the client shows a pairing code on its screen.
 
 ## Quick start
@@ -84,6 +84,7 @@ deepdock org       list | select [slug]
 deepdock systems   list | openapi <system>
 deepdock devices   list | pair <code> | rename <deviceId> <label> | release <deviceId> | systems <deviceId>
 deepdock actions   list <deviceId> <system>
+deepdock docs      [question...] | action <system>/<action>
 deepdock keys      list | create <name> | revoke <id>
 deepdock incidents list
 deepdock webhooks  list | get <id> | create <url> | update <id> | delete <id> | disable <id> | enable <id> | secret <id> | rotate-secret <id> | test <id> | events
@@ -103,6 +104,8 @@ deepdock skill
 | `devices rename <deviceId> <label>`, `devices release <deviceId>` | rename a device; unpair it from the organisation (admin)                                                                                                                                                                                                                               |
 | `devices systems <deviceId>`                                      | a device's live systems and each action's availability, pauses included                                                                                                                                                                                                                |
 | `actions list <deviceId> <system>`                                | every action a device offers, with its operation and fields                                                                                                                                                                                                                            |
+| `docs <question...> [--system <s>] [--tokens <n>]`                | the sections of the partner documentation that answer the question, as Markdown with a source link each; at most about `--tokens` tokens (200 to 20000, default 4000). Quote a question that starts with the word `action`                                                             |
+| `docs action <system>/<action>`                                   | the full contract of one action as Markdown; `not_found` (exit 2) when it is not assigned to your organisation or does not exist                                                                                                                                                       |
 | `keys list`, `keys create <name>`, `keys revoke <id>`             | the organisation's API keys (create and revoke: admin)                                                                                                                                                                                                                                 |
 | `incidents list`                                                  | open incidents, and those closed within the last 30 days                                                                                                                                                                                                                               |
 | `webhooks list`, `webhooks get <id>`, `webhooks events`           | your webhook endpoints; one endpoint with its seven-day statistics; the event types assigned to your organisation. Until Deepdock assigns a first trigger, every `webhooks` command answers `not_found` ("Webhooks are not available for this organisation yet", exit 2): ask Deepdock |
@@ -154,7 +157,8 @@ On a terminal you get tables and plain sentences. When stdout is not a terminal,
 }
 ```
 
-`systems openapi` is the one exception off a terminal: it prints the OpenAPI document itself, so
+`systems openapi`, `docs` and `docs action` are the exceptions off a terminal: they print the
+document itself (the OpenAPI document, the documentation sections, the action's Markdown), so
 `deepdock systems openapi <system> > openapi.json` saves a document a generator can read (`--json`
 gives the envelope). For list and show commands, `data` generally passes through the API response.
 The API and the CLI's `devices list`, `devices pair` and `devices rename` commands use

@@ -3,13 +3,13 @@
 All paths are under `/v1/devices/{deviceId}/systems/{system}/actions/{action}`. `deviceId` is the
 UUID from pairing; `system` and `action` are the slugs from the action index.
 
-## Calling an action: POST, or PATCH for an update
+## Calling an action: POST, PATCH or DELETE
 
 Every action is called with a flat JSON object as the body. A read and a create are `POST`, an
-update is `PATCH`. What the action does is its `operation` (`read`, `create` or `update`), and its
-`method` (`POST` or `PATCH`), in the action index and the OpenAPI document. Any other method
-answers `405 invalid_request` with `Allow` naming the action's one method, so a `POST` to an update
-is refused, not run.
+update is `PATCH` and a delete is `DELETE`. What the action does is its `operation` (`read`,
+`create`, `update` or `delete`), and its `method`, in the action index and the OpenAPI document.
+Any other method answers `405 invalid_request` with `Allow` naming the action's one method, so a
+`POST` to an update is refused, not run.
 
 Inputs are typed as the action's schema declares them and are never sent as text when they are not:
 an integer is a JSON number (`"customerId": 4711`, not `"4711"`; the text form is refused with
@@ -50,8 +50,9 @@ curl -X POST "$BASE/v1/devices/$DEVICE/systems/example-erp/actions/searchCustome
 - Rows are the customer's records. Values can be `null` where the schema says so. Dates and other
   non-numeric values arrive as text in the system's own format (the schema and description say
   which); numbers as JSON numbers.
-- A read's description may say a field is a **prefix match** and what it ignores (case,
-  punctuation, umlaut spelling). Design your search UI around that rule rather than filtering
+- A search input states its match rule in its description ("Prefix match." or "Contains match.")
+  and what a blank value means. The OpenAPI document carries it with the input: read it in the input's
+  description in the OpenAPI document, and design your search UI around it rather than filtering
   client-side.
 
 ### File actions
@@ -81,7 +82,7 @@ curl -X POST "$BASE/v1/devices/$DEVICE/systems/example-erp/actions/downloadDocum
   short body. Their default 45-second timeout applies to the wait for the answer and to each gap
   between reads. A large file can take longer to transfer.
 
-### Writes (create and update)
+### Writes (create, update and delete)
 
 Body: a flat JSON object with only the fields the schema lists (`additionalProperties: false`) and
 all of its `required` ones, each typed as the schema declares. Header `Idempotency-Key`, required.
@@ -101,8 +102,10 @@ curl -X POST "$BASE/v1/devices/$DEVICE/systems/example-erp/actions/createNote" \
 - The returned id is the system's own id (for example `noteId`). Store it as the system gave it;
   do not predict or re-key it. Result field types come from each action's own output schema: do not
   reuse one action's result type for another.
-- Each update under a new key writes again and may add an entry to the system's own change log,
-  even when values are unchanged. Do not "update" to no-op.
+- A delete answers `200` with the removed record's key, or `404 not_found` when the record is not
+  there.
+- A system may log an update in its own change log, and the system's docs say when. Do not
+  "update" to no-op.
 
 Full idempotency rules: [idempotency.md](idempotency.md).
 
@@ -125,7 +128,7 @@ Never invent an id, copy one from another device, or hard-code one from a test r
 
 - **Send each input as the type its schema declares.** An id the schema declares as an integer goes
   in as a JSON number (`"customerId": 1001`), one it declares as text goes in as text
-  (`"customerId": "1001"`: digits only, no leading zero, at most 10 characters). A value of the
+  (`"customerId": "1001"`). A value of the
   wrong type is refused with `422 invalid_input`, never converted. Result field types also come
   from the action's own output schema.
 - **Mark every test text `TEST-DEEPDOCK-<id>`** on the demo device only, and list what you created
@@ -135,30 +138,18 @@ Never invent an id, copy one from another device, or hard-code one from a test r
 
 ## Refusals specific to the call shape
 
-| Answer | Cause | Fix |
-|---|---|---|
-| `405 invalid_request`, `Allow: POST` or `Allow: PATCH` | a method other than the action's own (for example `POST` to an update, or `PATCH` to a read or create) | use the method `Allow` names: `POST` for a read or create, `PATCH` for an update |
-| `400 invalid_request` | a query string on an action path | move every value into the JSON body |
-| `422 invalid_input` (`error.fields` names each input) | an input of the wrong type, such as `"4711"` where an integer is declared | send the type the schema declares |
+Run `deepdock docs "invalid request action call"` for the request errors an action call answers (`400`, `405`, `422`) and what fixes each.
 
 ## Timeouts and latency
 
+Run `deepdock docs "limits"` for the per-device limits, the waits, `503 target_busy` and the
+client timeout to set (at least 45 seconds).
+
 - Every action call is sent to the customer's PC and run there. Expect a read to take from a few
-  hundred milliseconds to a few seconds; a write about the same plus its verification.
-- Calls are fastest over one reused HTTP connection (keep-alive), because a fresh connection can hit a cold start.
-- Each device can run up to 8 reads, 1 write and 4 file downloads at once. Run calls sequentially
-  where order matters.
-- Up to 10 calls per device can wait for a free place, for up to 10 seconds. A call that gets no
-  place returns `503 target_busy` with `Retry-After: 1`. The call never ran. Retry after one second
-  and reuse the same `Idempotency-Key` for a write. The bundled clients allow up to three attempts
-  on `503 target_busy`, waiting the `Retry-After` seconds (at most 15) and keeping the same key.
-- If the request body stalls, the API can return `408 body_timeout` before the action runs.
-  Send the request again with the same `Idempotency-Key` for a write.
-- Once the call is sent to the device, the API waits up to 30 seconds for an answer and returns
-  `503 device_offline` if it gets none. Allow about 40 seconds for the wait and answer combined,
-  and set your HTTP client timeout to at least 45 seconds. File transfers can take longer.
-  A write that timed out or failed on the network on your side may still have landed.
-  Retry with the same `Idempotency-Key`.
+  hundred milliseconds to a few seconds; a write about the same plus its verification. Run calls
+  sequentially where order matters.
+- The bundled clients allow up to three attempts on `503 target_busy`, waiting the `Retry-After`
+  seconds (at most 15) and keeping the same `Idempotency-Key`.
 - An answer that is not JSON (a proxy's 502 or 504 page) is a transport failure: for a write, the
   same rule, retry with the same key; never treat it as refused.
 - `GET /v1/devices/{deviceId}/systems` is a live call too; cache it for the duration of a user
@@ -166,29 +157,25 @@ Never invent an id, copy one from another device, or hard-code one from a test r
 
 ## Rate limits
 
-Each API key has its own budget on every `/v1` call: 600 calls per minute, and 120 writes per
-minute. A write (an action run that needs an `Idempotency-Key`) counts against both. Over a budget
-the call answers `429 rate_limited` with `Retry-After: 60` and `retryAfterSeconds: 60` in the error
-body. Honour it, back off and do not loop; a retried write keeps its `Idempotency-Key`. The numbers
-can change, so treat them as approximate. Pairing has a tighter limit of its own: 5 failed pairing
-attempts per key per rolling 60 seconds, whose `429` carries neither the header nor the field.
+Run `deepdock docs "limits"` before you size retries or batch calls; a retried write keeps its `Idempotency-Key`.
 
 ## Response headers worth reading
 
 | Header | When | Meaning |
 |---|---|---|
 | `Idempotent-Replayed: true` | a write's `200` | the stored result of an earlier run; nothing written again |
-| `Allow` | `405 invalid_request` | the action's one method: `POST` for a read or create, `PATCH` for an update |
+| `Allow` | `405 invalid_request` | the action's one method: `POST` for a read or create, `PATCH` for an update, `DELETE` for a delete |
 | `WWW-Authenticate: Bearer` | `401` | the key was refused |
-| `Retry-After` | `429` | seconds to wait, when present |
+| `Retry-After` | `429`, `503` | seconds to wait, when present |
 
 ## The envelope
 
 ```ts
 type Ok<T> = { data: T }
-type Err = { error: { code: string; message: string; requestId?: string; systems?: string[] } }
+type Err = { error: { code: string; message: string; requestId: string; systems?: string[] } }
 ```
 
-`requestId` comes with a `500`: give it to Deepdock support. `systems` comes with
-`system_not_on_device`: the systems this device reported or you were assigned. Unwrap once in one
+Every error body carries a `requestId`: give it to Deepdock support. `systems` comes with
+`system_not_on_device`: the system names a call on this device can use, the systems it reports and
+the systems your organisation has actions in. Unwrap once in one
 place; never read `message` in code paths, only show it or log it.

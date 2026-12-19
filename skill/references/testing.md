@@ -28,14 +28,16 @@ gets written to. These rules are not optional.
 
 ## Cleanup
 
-No action deletes anything, and nothing is undone through the API. So:
+Nothing is undone through the API. Where the system has a delete action, use it to remove what you
+created; otherwise remove the records in the program or restore the test system's snapshot. So:
 
 1. Every test run prints what it created: record id, device, time, and how many change-log entries
    the updates added. The CLI runs no action, so your own test prints this.
 2. Paste the list into the PR or the task that created it, with an owner and a date by which it is
    removed.
-3. The partner removes the records through the system's own user interface on the demo machine, or
-   resets the machine from a snapshot. Change-log entries stay until the reset.
+3. Remove the records with the system's delete action where one exists; otherwise the partner
+   removes them through the system's own user interface on the demo machine, or resets the machine
+   from a snapshot. Change-log entries stay until the reset.
 
 ## The loop your test runs
 
