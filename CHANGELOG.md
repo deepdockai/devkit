@@ -1,12 +1,37 @@
 # Changelog
 
-## Unreleased
+## 2.1.0
 
 - `deepdock docs "<question>"` prints the sections of the live partner documentation that answer a
   question, as Markdown with a source link each (`--system <s>` narrows it to one system,
   `--tokens <n>` sets about how much it prints). `deepdock docs action <system>/<action>` prints
   one action's full contract. Both need a sign-in and an organisation, like `systems list`.
-- The skill tells your coding agent to run them before it writes a call. Copy the skill again.
+- The skill now reads the live docs: it tells your coding agent to run them before it writes a
+  call, and its references point to them instead of restating what the docs say.
+- The skill corrects facts the earlier skill stated wrongly:
+  - `device_timeout` is `504`, not `503`.
+  - Pairing can answer `400 invalid_request`, `404 pairing_code_invalid`, `404 device_not_found`,
+    `408 body_timeout`, `409 other_partner_build`, `413 payload_too_large`, `429 rate_limited` and
+    `503 temporarily_unavailable`; it no longer answers `device_update_required` (the code stays
+    in the contract). The installer link is `/public/client/download/<your slug>`.
+  - Incident reasons are `structure_changed`, `readback_failed`, `system_stopped`,
+    `access_missing`, `duplicate_identity`, `credentials_rejected` and `certificate_changed`; a
+    program that is not installed opens no incident; pages hold 100 by default and up to 500.
+  - Delete actions exist and are called with `DELETE`; the OpenAPI document is not cached.
+  - Every error body carries `requestId`.
+  - Deepdock lifts a `structure_changed` or `readback_failed` pause; the customer settles
+    `credentials_rejected` and `certificate_changed` in the client.
+  - `error.systems` on `system_not_on_device` lists the systems the device reports and the systems
+    your organisation has actions in.
+  - A field's `message` from the device is at most 200 characters.
+- Copy the skill again.
+
+## 2.0.11
+
+- Refresh the device API pin: a system's `connectors[].kind` can now be `recordStore` (a
+  connection to the program's own data files), beside `database` and `http`. The API lists it only
+  for a device whose client supports it. No other field, status, code or parameter changes.
+- The bundled TypeScript client types `connectors[].kind` the same way. Copy the skill again.
 
 ## 2.0.10
 
