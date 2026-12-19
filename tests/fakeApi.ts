@@ -11,6 +11,18 @@ export type RecordedRequest = {
 
 export type FakeOrg = { slug: string | null; name: string; role: string }
 
+export type DocsHit = {
+  kind: 'guide' | 'reference' | 'action'
+  title: string
+  path: string[]
+  url: string
+  snippet: string
+  system: string | null
+  section: string | null
+  action?: { system: string; name: string; method: string }
+  field?: { name: string; path: string; role: string; type: string; required: boolean }
+}
+
 export type FakeState = {
   orgs: FakeOrg[]
   signInSecret: string
@@ -47,7 +59,90 @@ export type FakeState = {
   /** The event types of the triggers assigned to the organisation; none: every webhook route answers 404. */
   eventTypes: EventTypeRow[]
   webhooks: Record<string, unknown>[]
+  /** The hits `GET /partner/docs/search` answers, in rank order. */
+  docsHits: DocsHit[]
+  /** The Markdown of `GET /partner/docs/actions/:system/:action`, by "system/action"; others answer 404. */
+  docsActions: Record<string, string>
 }
+
+export const DOCS_ORIGIN = 'https://docs.example.test'
+
+export const docsFixtures = (): Pick<FakeState, 'docsHits' | 'docsActions'> => ({
+  docsHits: [
+    {
+      kind: 'guide',
+      title: 'Paging a read',
+      path: ['Guides', 'Paging a read'],
+      url: `${DOCS_ORIGIN}/guides/paging`,
+      snippet: 'Send limit and cursor in the body.',
+      system: null,
+      section: '## Paging a read\n\nSend `limit` and `cursor` in the body.',
+    },
+    {
+      kind: 'action',
+      title: 'searchCustomers: limit',
+      path: ['Example ERP', 'searchCustomers', 'limit'],
+      url: `${DOCS_ORIGIN}/systems/example-erp/searchCustomers#limit`,
+      snippet: 'How many customers one page holds.',
+      system: 'example-erp',
+      section: null,
+      action: { system: 'example-erp', name: 'searchCustomers', method: 'POST' },
+      field: { name: 'limit', path: 'limit', role: 'input', type: 'integer', required: false },
+    },
+    {
+      kind: 'action',
+      title: 'searchCustomers',
+      path: ['Example ERP', 'searchCustomers'],
+      url: `${DOCS_ORIGIN}/systems/example-erp/searchCustomers`,
+      snippet: 'Finds customers by name.',
+      system: 'example-erp',
+      section: null,
+      action: { system: 'example-erp', name: 'searchCustomers', method: 'POST' },
+    },
+    {
+      kind: 'reference',
+      title: 'Error codes',
+      path: ['Reference', 'Error codes'],
+      url: `${DOCS_ORIGIN}/reference/errors`,
+      snippet: 'Every code and what to do.',
+      system: null,
+      section: '## Error codes\n\nSwitch on `code`, never on `message`.',
+    },
+    {
+      kind: 'reference',
+      title: 'Device endpoints',
+      path: ['Reference', 'Device endpoints'],
+      url: `${DOCS_ORIGIN}/reference/devices`,
+      snippet: 'List and read the paired devices.',
+      system: null,
+      section: null,
+    },
+    {
+      kind: 'action',
+      title: 'createNote',
+      path: ['Example ERP', 'createNote'],
+      url: `${DOCS_ORIGIN}/systems/example-erp/createNote`,
+      snippet: 'Creates a note on a customer.',
+      system: 'example-erp',
+      section: null,
+      action: { system: 'example-erp', name: 'createNote', method: 'POST' },
+    },
+    {
+      kind: 'guide',
+      title: 'Notes in Other ERP',
+      path: ['Guides', 'Notes in Other ERP'],
+      url: `${DOCS_ORIGIN}/guides/other-erp-notes`,
+      snippet: 'Notes work differently here.',
+      system: 'other-erp',
+      section: '## Notes in Other ERP\n\nA note needs an open case.',
+    },
+  ],
+  docsActions: {
+    // The real shape: a heading, a blank line, the page link, then the sections.
+    'example-erp/searchCustomers': `# searchCustomers\n\nPage: ${DOCS_ORIGIN}/systems/example-erp/searchCustomers\n\nFinds customers by name.\n\n## Inputs\n\nField \`limit\`.`,
+    'example-erp/createNote': `# createNote\n\nPage: ${DOCS_ORIGIN}/systems/example-erp/createNote\n\nCreates a note on a customer.`,
+  },
+})
 
 /**
  * One row of `GET /partner/webhook-event-types`, in the shape the API answers (read from staging,
@@ -166,6 +261,7 @@ export const defaultState = (): FakeState => ({
   webhookSecret: ['whsec', 'CANARY+secret/0123456789abcdefghijkl'].join('_'),
   eventTypes: [eventTypeRow('customer.created'), eventTypeRow('customer.updated')],
   webhooks: [],
+  ...docsFixtures(),
 })
 
 const respond = (
@@ -321,6 +417,23 @@ export const startFakeApi = async (overrides: Partial<FakeState> = {}): Promise<
       if (method === 'GET' && openapiMatch) {
         return send(200, {
           data: { openapi: '3.1.0', info: { title: openapiMatch[1], version: '1' } },
+        })
+      }
+      if (method === 'GET' && route === '/partner/docs/search') {
+        const query = new URL(path, 'http://x').searchParams
+        const limit = Number(query.get('limit') ?? 10)
+        if (!query.get('q') || !Number.isInteger(limit) || limit < 1 || limit > 60)
+          return send(422, fail('invalid_input', 'q is required and limit is 1 to 60.'))
+        return send(200, { data: { results: state.docsHits.slice(0, limit) } })
+      }
+      const docsActionMatch = /^\/partner\/docs\/actions\/([^/]+)\/([^/]+)$/.exec(path)
+      if (method === 'GET' && docsActionMatch) {
+        const system = decodeURIComponent(docsActionMatch[1] ?? '')
+        const action = decodeURIComponent(docsActionMatch[2] ?? '')
+        const markdown = state.docsActions[`${system}/${action}`]
+        if (markdown === undefined) return send(404, fail('not_found', 'No such action.'))
+        return send(200, {
+          data: { system, action, url: `${DOCS_ORIGIN}/systems/${system}/${action}`, markdown },
         })
       }
       const paged = (rows: unknown[]): void => {

@@ -64,6 +64,8 @@ describe('no secret on any stream', () => {
       await run(['devices', 'rename', DEVICE_ID, 'Front desk'], options)
       await run(['devices', 'systems', DEVICE_ID], options)
       await run(['actions', 'list', DEVICE_ID, 'example-erp'], options)
+      await run(['docs', 'how', 'do', 'I', 'page'], options)
+      await run(['docs', 'action', 'example-erp/createNote'], options)
       await run(['incidents', 'list'], options)
       await run(['keys', 'list'], options)
       await run(['skill', '--agent', 'claude'], options)

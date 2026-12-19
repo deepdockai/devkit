@@ -11,6 +11,7 @@ Commands
   systems     The systems and actions assigned to your organisation
   devices     Pair, list, rename and release devices
   actions     List a device's actions and their fields
+  docs        Search the partner documentation, or print one action's contract
   keys        Create, list and revoke your organisation's API keys
   incidents   Incidents that paused an action on one of your devices
   webhooks    Webhook endpoints: where Deepdock sends a message when a device sees a change
@@ -125,6 +126,11 @@ const EXAMPLES: Readonly<Record<string, readonly string[]>> = {
     'deepdock webhooks create https://example.com/hooks/deepdock --all-events --write-env .env.local',
   ],
   'webhooks test': ['deepdock webhooks test <id> --event <type>'],
+  docs: [
+    'deepdock docs "how do I page through a read?"',
+    'deepdock docs "create a note" --system example-erp --tokens 2000',
+  ],
+  'docs action': ['deepdock docs action example-erp/searchCustomers'],
   skill: ['deepdock skill --agent claude'],
 }
 

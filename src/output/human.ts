@@ -5,14 +5,20 @@ export type Cell = string | { text: string; style: StyleName }
 export const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null && !Array.isArray(value)
 
-/** Text from the API goes to a terminal: drop control characters so it cannot move the cursor. */
-export const stripControl = (value: string): string =>
+const withoutControl = (value: string, keep: string): string =>
   Array.from(value)
     .filter((char) => {
       const code = char.codePointAt(0) ?? 0
+      if (keep.includes(char)) return true
       return code >= 0x20 && code !== 0x7f && !(code >= 0x80 && code <= 0x9f)
     })
     .join('')
+
+/** Text from the API goes to a terminal: drop control characters so it cannot move the cursor. */
+export const stripControl = (value: string): string => withoutControl(value, '')
+
+/** For Markdown: like `stripControl`, but keeps line breaks and tabs (a carriage return goes). */
+export const stripControlKeepLines = (value: string): string => withoutControl(value, '\n\t')
 
 /** The columns a human view shows, in order. Anything else in an answer stays out of the view. */
 export type Columns = readonly string[]

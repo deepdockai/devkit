@@ -45,6 +45,19 @@ const build = async () => {
       createdAt: 'string',
       previousExpiresAt: 'string | null',
     }),
+    // `system` and `section` are optional: an API that predates them answers hits without.
+    docsSearch: type({
+      results: type({
+        kind: 'string',
+        title: 'string',
+        url: 'string',
+        snippet: 'string',
+        'system?': 'string | null',
+        'section?': 'string | null',
+        'action?': { system: 'string', name: 'string' },
+      }).array(),
+    }),
+    docsAction: type({ url: 'string', markdown: 'string' }),
     eventTypes: type({ type: 'string' }).array(),
     cliKeys: type({
       id: 'string',

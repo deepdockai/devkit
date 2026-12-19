@@ -39,6 +39,10 @@ integration against a demo device. It is not for building or changing actions: D
 Work through these in order. Each step names the CLI command (see [references/cli.md](references/cli.md))
 and what your code does with the result.
 
+Before you write a call, run `deepdock docs "<what you need>"` and read the sections it prints.
+Before you call an action, run `deepdock docs action <system>/<action>` for its full contract.
+Never guess a field, a value or a code that the docs do not state.
+
 1. **Sign in.** `deepdock auth login --json`: without a terminal the CLI prints the request and
    exits; show the human the link and wait for them to click Approve in the dashboard, then run
    `deepdock auth login --wait <request>`. You never see the resulting sign-in. Then pass
@@ -46,8 +50,9 @@ and what your code does with the result.
 2. **See what you have, pair the test device.** `deepdock systems list --json` (the systems and
    actions assigned to your organisation) and `deepdock devices list --json` (your paired devices).
    To pair a new device, the human names it as their own test PC. Then either:
-   - **Screen:** ask the human to open the Deepdock client on that PC. Under "Client einrichten"
-     (Set up the client) it shows "Ihr Verbindungscode" (Your connection code), six characters such
+   - **Screen:** ask the human to open the Deepdock client on that PC. Its home screen shows
+     "Diesen PC mit <Partner> verbinden" / "Connect this PC to <partner>" (the client follows the
+     Windows display language or the user's choice) with a six-character code such
      as `K7Q-4MX`. Ask them for the code.
    - **Shell:** only if you have an administrator shell on that test PC, read the code there with
      `--admin pairing-code`
@@ -60,9 +65,9 @@ and what your code does with the result.
 3. **Set up its access, then check it.** A paired device runs nothing until its database access is
    set up. This is a one-time step on the PC, with a Windows administrator's approval, and it can
    restart the program's database.
-   - **Screen:** tell the human: "In the Deepdock client, click **Zugang einrichten** (Set up
-     access). Read the notice, close the program on every workstation, tick that it is closed,
-     click **Weiter** (Continue) and confirm the Windows administrator prompt."
+   - **Screen:** tell the human: "In the Deepdock client, click **Zugang einrichten** / **Set up
+     access**. Read the notice, close the program on every workstation, tick that it is closed,
+     click **Weiter** / **Continue** and confirm the Windows administrator prompt."
    - **Shell** (test PC only): `--admin consent <system> --json`, show the human the notice and say
      that the database may restart, ask that the program is closed on every workstation and wait
      for their yes, then `--admin setup <system> <hash>`
@@ -121,10 +126,8 @@ and what your code does with the result.
   land. [references/idempotency.md](references/idempotency.md).
 - **Errors.** Every `/v1` code, whether to retry, and what to show the user:
   [references/errors.md](references/errors.md). Switch on `code`, never on `message`.
-- **Timeouts.** A call can wait up to 10 seconds for a free place, then up to 30 seconds for the
-  device to answer. Set your HTTP client timeout to at least 45 seconds. If the device does
-  not answer in time, Deepdock returns `503 device_offline`. For a write that times out or
-  fails on the network, retry with the same key as you would for `device_offline`.
+- **Timeouts.** Run `deepdock docs "limits"` before you set a client timeout. A write
+  that times out or fails on the network is retried with the same key, as for `device_offline`.
   [Per-device limits and retries](references/calling-actions.md#timeouts-and-latency).
 - **Test data only.** Test against a demo device with invented, marked data: a `TEST-DEEPDOCK-`
   marker in every created record, no real customer data in fixtures, logs or prompts. [references/testing.md](references/testing.md).
@@ -142,6 +145,6 @@ and what your code does with the result.
 | [references/calling-actions.md](references/calling-actions.md) | writing the client: reads, writes, paging, file downloads, authoring fields, timeouts |
 | [references/errors.md](references/errors.md) | handling any `error.code` |
 | [references/idempotency.md](references/idempotency.md) | retries, replays, unknown outcomes |
-| [references/cli.md](references/cli.md) | any `deepdock ...` command |
+| [references/cli.md](references/cli.md) | any `deepdock ...` command, including `deepdock docs` |
 | [references/testing.md](references/testing.md) | before the first write against a device |
 | [references/example-integration.md](references/example-integration.md) | the full TypeScript and Python clients (`references/clients/`), curl for any other language, and a create-then-read flow |
