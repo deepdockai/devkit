@@ -269,6 +269,8 @@ export interface components {
         message: string
         /** @description Reference for this request when contacting Deepdock. */
         requestId?: string
+        /** @description Seconds to wait, as in Retry-After. Only some answers carry it. */
+        retryAfterSeconds?: number
         /** @description Record an unverified write created, or null if unknown. */
         created?: {
           chartId?: string
@@ -574,7 +576,7 @@ export interface components {
          * @description The connection type.
          * @enum {unknown}
          */
-        kind: 'database' | 'http' | 'recordStore'
+        kind: 'database' | 'http' | 'objectStore' | 'recordStore'
         /** @description The connector name. */
         name: string
       }[]
@@ -766,6 +768,8 @@ export interface operations {
        */
       429: {
         headers: {
+          /** @description Seconds to wait, as in error.retryAfterSeconds. */
+          'Retry-After'?: number
           [name: string]: unknown
         }
         content: {
@@ -802,6 +806,8 @@ export interface operations {
        */
       503: {
         headers: {
+          /** @description Seconds to wait, as in error.retryAfterSeconds. */
+          'Retry-After'?: number
           [name: string]: unknown
         }
         content: {
@@ -1000,6 +1006,8 @@ export interface operations {
        */
       429: {
         headers: {
+          /** @description Seconds to wait, as in error.retryAfterSeconds. Failed pairing codes send none. */
+          'Retry-After'?: number
           [name: string]: unknown
         }
         content: {
@@ -1036,6 +1044,8 @@ export interface operations {
        */
       503: {
         headers: {
+          /** @description Seconds to wait, as in error.retryAfterSeconds. */
+          'Retry-After'?: number
           [name: string]: unknown
         }
         content: {
@@ -1192,6 +1202,8 @@ export interface operations {
        */
       429: {
         headers: {
+          /** @description Seconds to wait, as in error.retryAfterSeconds. */
+          'Retry-After'?: number
           [name: string]: unknown
         }
         content: {
@@ -1228,6 +1240,8 @@ export interface operations {
        */
       503: {
         headers: {
+          /** @description Seconds to wait, as in error.retryAfterSeconds. */
+          'Retry-After'?: number
           [name: string]: unknown
         }
         content: {
@@ -1356,6 +1370,8 @@ export interface operations {
        */
       429: {
         headers: {
+          /** @description Seconds to wait, as in error.retryAfterSeconds. */
+          'Retry-After'?: number
           [name: string]: unknown
         }
         content: {
@@ -1392,6 +1408,8 @@ export interface operations {
        */
       503: {
         headers: {
+          /** @description Seconds to wait, as in error.retryAfterSeconds. */
+          'Retry-After'?: number
           [name: string]: unknown
         }
         content: {
@@ -1538,6 +1556,8 @@ export interface operations {
        */
       429: {
         headers: {
+          /** @description Seconds to wait, as in error.retryAfterSeconds. */
+          'Retry-After'?: number
           [name: string]: unknown
         }
         content: {
@@ -1574,6 +1594,8 @@ export interface operations {
        */
       503: {
         headers: {
+          /** @description Seconds to wait, as in error.retryAfterSeconds. */
+          'Retry-After'?: number
           [name: string]: unknown
         }
         content: {
@@ -1675,6 +1697,8 @@ export interface operations {
        */
       429: {
         headers: {
+          /** @description Seconds to wait, as in error.retryAfterSeconds. */
+          'Retry-After'?: number
           [name: string]: unknown
         }
         content: {
@@ -1711,6 +1735,8 @@ export interface operations {
        */
       503: {
         headers: {
+          /** @description Seconds to wait, as in error.retryAfterSeconds. */
+          'Retry-After'?: number
           [name: string]: unknown
         }
         content: {
@@ -1910,6 +1936,8 @@ export interface operations {
        */
       429: {
         headers: {
+          /** @description Seconds to wait, as in error.retryAfterSeconds. */
+          'Retry-After'?: number
           [name: string]: unknown
         }
         content: {
@@ -1946,6 +1974,8 @@ export interface operations {
        */
       503: {
         headers: {
+          /** @description Seconds to wait, as in error.retryAfterSeconds. */
+          'Retry-After'?: number
           [name: string]: unknown
         }
         content: {
@@ -2117,6 +2147,8 @@ export interface operations {
        */
       429: {
         headers: {
+          /** @description Seconds to wait, as in error.retryAfterSeconds. */
+          'Retry-After'?: number
           [name: string]: unknown
         }
         content: {
@@ -2172,6 +2204,8 @@ export interface operations {
        */
       503: {
         headers: {
+          /** @description Seconds to wait, as in error.retryAfterSeconds. */
+          'Retry-After'?: number
           [name: string]: unknown
         }
         content: {
