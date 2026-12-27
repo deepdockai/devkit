@@ -254,6 +254,16 @@
                   ]
                 }
               }
+            },
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait, as in error.retryAfterSeconds.",
+                "schema": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "examples": [60]
+                }
+              }
             }
           },
           "500": {
@@ -314,6 +324,16 @@
                       }
                     }
                   ]
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait, as in error.retryAfterSeconds.",
+                "schema": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "examples": [5]
                 }
               }
             }
@@ -626,6 +646,16 @@
                   ]
                 }
               }
+            },
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait, as in error.retryAfterSeconds. Failed pairing codes send none.",
+                "schema": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "examples": [60]
+                }
+              }
             }
           },
           "500": {
@@ -686,6 +716,16 @@
                       }
                     }
                   ]
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait, as in error.retryAfterSeconds.",
+                "schema": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "examples": [5]
                 }
               }
             }
@@ -920,6 +960,16 @@
                   ]
                 }
               }
+            },
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait, as in error.retryAfterSeconds.",
+                "schema": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "examples": [60]
+                }
+              }
             }
           },
           "500": {
@@ -980,6 +1030,16 @@
                       }
                     }
                   ]
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait, as in error.retryAfterSeconds.",
+                "schema": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "examples": [5]
                 }
               }
             }
@@ -1184,6 +1244,16 @@
                   ]
                 }
               }
+            },
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait, as in error.retryAfterSeconds.",
+                "schema": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "examples": [60]
+                }
+              }
             }
           },
           "500": {
@@ -1244,6 +1314,16 @@
                       }
                     }
                   ]
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait, as in error.retryAfterSeconds.",
+                "schema": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "examples": [5]
                 }
               }
             }
@@ -1486,6 +1566,16 @@
                   ]
                 }
               }
+            },
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait, as in error.retryAfterSeconds.",
+                "schema": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "examples": [60]
+                }
+              }
             }
           },
           "500": {
@@ -1546,6 +1636,16 @@
                       }
                     }
                   ]
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait, as in error.retryAfterSeconds.",
+                "schema": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "examples": [5]
                 }
               }
             }
@@ -1718,6 +1818,16 @@
                   ]
                 }
               }
+            },
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait, as in error.retryAfterSeconds.",
+                "schema": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "examples": [60]
+                }
+              }
             }
           },
           "500": {
@@ -1778,6 +1888,16 @@
                       }
                     }
                   ]
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait, as in error.retryAfterSeconds.",
+                "schema": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "examples": [5]
                 }
               }
             }
@@ -2079,6 +2199,16 @@
                   ]
                 }
               }
+            },
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait, as in error.retryAfterSeconds.",
+                "schema": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "examples": [60]
+                }
+              }
             }
           },
           "500": {
@@ -2139,6 +2269,16 @@
                       }
                     }
                   ]
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait, as in error.retryAfterSeconds.",
+                "schema": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "examples": [5]
                 }
               }
             }
@@ -2410,6 +2550,16 @@
                   ]
                 }
               }
+            },
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait, as in error.retryAfterSeconds.",
+                "schema": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "examples": [60]
+                }
+              }
             }
           },
           "500": {
@@ -2502,6 +2652,16 @@
                       }
                     }
                   ]
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait, as in error.retryAfterSeconds.",
+                "schema": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "examples": [5]
                 }
               }
             }
@@ -2652,7 +2812,7 @@
               "internal error; requestId names the request for support",
               "Deepdock could not confirm that the installed program still stores this action's data as verified. Nothing was written. Retry after Deepdock adapts the action.",
               "the program is stopped, or was not found where this device expects it on its PC. Start it if stopped. If it is missing, install it there or pair the Deepdock client on the PC where it runs",
-              "the program version is outside the range approved for this action, the device could not read it, or the program uses a data layout this action has not been verified for. Nothing was written"
+              "the program version is outside the range approved for this action, or the device could not read it. Nothing was written"
             ]
           },
           "upload": {
@@ -2758,6 +2918,11 @@
               "requestId": {
                 "description": "Reference for this request when contacting Deepdock.",
                 "type": "string"
+              },
+              "retryAfterSeconds": {
+                "description": "Seconds to wait, as in Retry-After. Only some answers carry it.",
+                "type": "integer",
+                "minimum": 1
               },
               "created": {
                 "description": "Record an unverified write created, or null if unknown.",
@@ -3017,7 +3182,7 @@
                               "internal error; requestId names the request for support",
                               "Deepdock could not confirm that the installed program still stores this action's data as verified. Nothing was written. Retry after Deepdock adapts the action.",
                               "the program is stopped, or was not found where this device expects it on its PC. Start it if stopped. If it is missing, install it there or pair the Deepdock client on the PC where it runs",
-                              "the program version is outside the range approved for this action, the device could not read it, or the program uses a data layout this action has not been verified for. Nothing was written"
+                              "the program version is outside the range approved for this action, or the device could not read it. Nothing was written"
                             ]
                           }
                         },
@@ -3506,7 +3671,7 @@
                         "internal error; requestId names the request for support",
                         "Deepdock could not confirm that the installed program still stores this action's data as verified. Nothing was written. Retry after Deepdock adapts the action.",
                         "the program is stopped, or was not found where this device expects it on its PC. Start it if stopped. If it is missing, install it there or pair the Deepdock client on the PC where it runs",
-                        "the program version is outside the range approved for this action, the device could not read it, or the program uses a data layout this action has not been verified for. Nothing was written"
+                        "the program version is outside the range approved for this action, or the device could not read it. Nothing was written"
                       ]
                     },
                     "pause": {
@@ -3642,11 +3807,12 @@
               "type": "object",
               "properties": {
                 "kind": {
-                  "enum": ["database", "http", "recordStore"],
+                  "enum": ["database", "http", "objectStore", "recordStore"],
                   "description": "The connection type.",
                   "x-enum-descriptions": [
                     "A database connection.",
                     "An HTTP connection.",
+                    "A connection to the program’s object database.",
                     "A connection to the program’s own data files."
                   ]
                 },
