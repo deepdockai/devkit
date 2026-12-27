@@ -2652,7 +2652,7 @@
               "internal error; requestId names the request for support",
               "Deepdock could not confirm that the installed program still stores this action's data as verified. Nothing was written. Retry after Deepdock adapts the action.",
               "the program is stopped, or was not found where this device expects it on its PC. Start it if stopped. If it is missing, install it there or pair the Deepdock client on the PC where it runs",
-              "the program version is outside the range approved for this action, the device could not read it, or the program uses a data layout this action has not been verified for. Nothing was written"
+              "the program version is outside the range approved for this action, or the device could not read it. Nothing was written"
             ]
           },
           "upload": {
@@ -3017,7 +3017,7 @@
                               "internal error; requestId names the request for support",
                               "Deepdock could not confirm that the installed program still stores this action's data as verified. Nothing was written. Retry after Deepdock adapts the action.",
                               "the program is stopped, or was not found where this device expects it on its PC. Start it if stopped. If it is missing, install it there or pair the Deepdock client on the PC where it runs",
-                              "the program version is outside the range approved for this action, the device could not read it, or the program uses a data layout this action has not been verified for. Nothing was written"
+                              "the program version is outside the range approved for this action, or the device could not read it. Nothing was written"
                             ]
                           }
                         },
@@ -3506,7 +3506,7 @@
                         "internal error; requestId names the request for support",
                         "Deepdock could not confirm that the installed program still stores this action's data as verified. Nothing was written. Retry after Deepdock adapts the action.",
                         "the program is stopped, or was not found where this device expects it on its PC. Start it if stopped. If it is missing, install it there or pair the Deepdock client on the PC where it runs",
-                        "the program version is outside the range approved for this action, the device could not read it, or the program uses a data layout this action has not been verified for. Nothing was written"
+                        "the program version is outside the range approved for this action, or the device could not read it. Nothing was written"
                       ]
                     },
                     "pause": {
