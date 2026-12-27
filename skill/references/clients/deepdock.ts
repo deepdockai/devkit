@@ -158,7 +158,7 @@ export type DeviceSystem = {
   accessLastCheckedAt: string | null
   actions: ActionState[]
   /** The connectors the device runs for this system, by name and kind. */
-  connectors: { name: string; kind: 'database' | 'http' | 'recordStore' }[]
+  connectors: { name: string; kind: 'database' | 'http' | 'objectStore' | 'recordStore' }[]
   execution?: ExecutionStop
   /** When the device answered this read. */
   reportedAt: string
