@@ -1,5 +1,14 @@
 # Changelog
 
+## 2.1.1
+
+- Refresh the device API pin: the `version_not_covered` description now reads "the program version
+  is outside the range approved for this action, or the device could not read it". The `429` and
+  `503` answers carry a `Retry-After` header, and the error body can carry `error.retryAfterSeconds`
+  (the same seconds). A system's `connectors[].kind` can now be `objectStore`, beside `database`,
+  `http` and `recordStore`. No other field, status, code or parameter changes.
+- The bundled TypeScript client types `connectors[].kind` the same way. Copy the skill again.
+
 ## 2.1.0
 
 - `deepdock docs "<question>"` prints the sections of the live partner documentation that answer a
